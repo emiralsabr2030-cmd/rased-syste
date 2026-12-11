@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام راصد (Rased) — مطور النظام: الجراح الصبري</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; }
+    .hidden { display: none !important; }
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at top, #172554 0%, #0b1120 70%);
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: #111827; border: 1px solid #334155;
+      border-radius: 14px; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 22px; color: #38bdf8; }
+    .login-card .meta { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+    .err-box {
+      background: #450a0a; border: 1px solid #ef4444; color: #fecaca;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;
+    }
+    header {
+      background: #111827; border-bottom: 1px solid #1e293b;
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: #94a3b8; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .online { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+    .offline { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+    .container { display: grid; grid-template-columns: 370px 1fr; gap: 16px; padding: 16px; }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; color: #7dd3fc; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-top: 9px; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155;
+      background: #0b1120; color: #f8fafc; font-size: 13px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
+      margin-top: 10px; width: 100%; padding: 10px; border: none; border-radius: 8px;
+      font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-sync { background: #059669; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-zone { background: #7c3aed; color: #fff; }
+    .btn-logout { width: auto; margin-top: 0; padding: 6px 12px; background: #334155; color: #f8fafc; font-size: 12px; }
+    .btn-mini { width: auto; margin-top: 0; padding: 4px 8px; font-size: 11px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: #0b1120; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-num { font-size: 17px; font-weight: bold; color: #38bdf8; }
+    .stat-sub { font-size: 10px; color: #64748b; margin-top: 2px; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; }
+    .map-canvas {
+      position: relative; height: 330px;
+      background-color: #0b1628;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      border: 1px solid #334155; border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+    }
+    .offline-tile-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; pointer-events: none;
+    }
+    .zone-ring {
+      position: absolute; transform: translate(-50%, -50%);
+      border: 2px dashed #a78bfa; border-radius: 50%;
+      background: rgba(167, 139, 250, 0.09); pointer-events: none;
+    }
+    .zone-label {
+      position: absolute; transform: translate(-50%, -140%);
+      font-size: 10px; color: #ddd6fe; pointer-events: none; white-space: nowrap;
+      background: rgba(11, 17, 32, 0.85); padding: 2px 6px; border-radius: 6px; border: 1px solid #4c1d95;
+    }
+    svg.route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .route-dot {
+      position: absolute; transform: translate(-50%, -50%); width: 10px; height: 10px;
+      border-radius: 50%; background: #38bdf8; border: 2px solid #0b1120;
+    }
+    .route-dot.pending { background: #fbbf24; }
+    .route-dot.start { background: #34d399; width: 13px; height: 13px; }
+    .route-dot.end { background: #ef4444; width: 14px; height: 14px; }
+    .route-tag {
+      position: absolute; transform: translate(-50%, -155%); font-size: 10px; font-weight: bold;
+      padding: 2px 6px; border-radius: 6px; background: rgba(11, 17, 32, 0.9); color: #f8fafc;
+      border: 1px solid #475569; white-space: nowrap;
+    }
+    .map-footer-bar {
+      position: absolute; bottom: 8px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: #94a3b8; background: rgba(11, 17, 32, 0.82);
+      padding: 5px 10px; border-radius: 8px; border: 1px solid #1e293b;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px; border-bottom: 1px solid #1e293b; text-align: right; }
+    th { color: #94a3b8; background: #0b1120; }
+    .tag-pending { color: #fbbf24; font-weight: bold; }
+    .tag-synced { color: #34d399; font-weight: bold; }
+    .alert-entry { color: #34d399; font-weight: bold; }
+    .alert-exit { color: #f87171; font-weight: bold; }
+    .zone-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #0b1120; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 8px 10px; margin-top: 8px; font-size: 12px;
+    }
+    .route-meta { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-wrap">
+    <form class="login-card" onsubmit="handleLogin(event)">
+      <h1>نظام راصد (Rased)</h1>
+      <div class="meta">لوحة العمليات السحابية (Supabase + GitHub) — مطور النظام: الجراح الصبري</div>
+      <div id="loginError" class="err-box hidden">اسم المستخدم أو كلمة المرور غير صحيحة.</div>
+      <label for="usernameInput">اسم المستخدم</label>
+      <input id="usernameInput" type="text" autocomplete="username" required />
+      <label for="passwordInput">كلمة المرور</label>
+      <input id="passwordInput" type="password" autocomplete="current-password" required />
+      <button type="submit" class="btn-primary" style="margin-top:16px;">دخول إلى لوحة العمليات</button>
+    </form>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header>
+      <div class="brand">
+        <h1>لوحة عمليات راصد (Rased) — Supabase &amp; Offline</h1>
+        <p>مطور النظام: الجراح الصبري | المشغّل: ameer</p>
+      </div>
+      <div class="hdr-actions">
+        <span id="netBadge" class="badge online">متصل (Online)</span>
+        <button class="btn-logout" onclick="handleLogout()">خروج</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div>
+        <div class="panel">
+          <h2>ربط قاعدة بيانات Supabase</h2>
+          <label>Supabase Project URL</label>
+          <input id="sbUrlInput" type="text" placeholder="https://xxxx.supabase.co" />
+          <label>Supabase Anon Key</label>
+          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..." />
+          <button class="btn-primary" onclick="saveSupabaseConfig()">حفظ ربط Supabase والمزامنة</button>
+        </div>
+
+        <div class="panel">
+          <h2>التقاط موقع / محاكاة حركة الهدف</h2>
+          <label>الهدف المرتبط</label>
+          <select id="targetSelect" onchange="refreshDashboard()">
+            <option value="TGT-01|وحدة الرصد الميداني - 01|ميداني">TGT-01 — وحدة الرصد الميداني - 01</option>
+            <option value="TGT-02|مركبة متابعة - 02|مركبة">TGT-02 — مركبة متابعة - 02</option>
+            <option value="TGT-03|نقطة تحقق - 03|نقطة">TGT-03 — نقطة تحقق - 03</option>
+          </select>
+
+          <div class="row">
+            <div>
+              <label>خط العرض (Latitude)</label>
+              <input id="latInput" type="number" step="0.0001" value="13.9685" />
+            </div>
+            <div>
+              <label>خط الطول (Longitude)</label>
+              <input id="lonInput" type="number" step="0.0001" value="44.1850" />
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="recordPoint()">تسجيل إحداثي (أونلاين / أوفلاين)</button>
+          <button class="btn-warn" onclick="simulateRandomMove()">محاكاة حركة متتابعة</button>
+          <button class="btn-sync" onclick="manualSync()">مزامنة البيانات مع Supabase</button>
+          <button style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;" onclick="toggleSimulatedOffline()">تبديل وضع انقطاع الإنترنت (Offline)</button>
+        </div>
+
+        <div class="panel">
+          <h2>إضافة نطاق جغرافي جديد (Geofence)</h2>
+          <div class="row">
+            <div>
+              <label>رمز النطاق</label>
+              <input id="zoneCodeInput" type="text" value="ZONE-NORTH-02" />
+            </div>
+            <div>
+              <label>نصف القطر (متر)</label>
+              <input id="zoneRadiusInput" type="number" min="50" step="50" value="1500" />
+            </div>
+          </div>
+          <label>اسم النطاق الجغرافي</label>
+          <input id="zoneNameInput" type="text" value="نطاق شمال المدينة" />
+          <div class="row">
+            <div>
+              <label>خط العرض</label>
+              <input id="zoneLatInput" type="number" step="0.0001" value="13.9780" />
+            </div>
+            <div>
+              <label>خط الطول</label>
+              <input id="zoneLonInput" type="number" step="0.0001" value="44.1900" />
+            </div>
+          </div>
+          <button class="btn-zone" onclick="createOrUpdateGeofence()">إضافة / تحديث النطاق</button>
+          <div id="zonesList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-num" id="totalDistanceMeters">0 م</div>
+              <div class="stat-sub" id="totalDistanceKm">0.00 كم</div>
+              <div class="stat-lbl">إجمالي المسافة المقطوعة</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="alertsCount" style="color:#f87171">0</div>
+              <div class="stat-sub">دخول / خروج</div>
+              <div class="stat-lbl">تنبيهات النطاقات</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="pendingCount" style="color:#fbbf24">0</div>
+              <div class="stat-sub">محلي</div>
+              <div class="stat-lbl">بانتظار المزامنة</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="syncedCount" style="color:#34d399">0</div>
+              <div class="stat-sub">Supabase</div>
+              <div class="stat-lbl">تمت المزامنة</div>
+            </div>
+          </div>
+
+          <div class="route-meta">
+            <span id="activeTargetTitle">الهدف النشط: TGT-01</span>
+            <span id="routeTimeSpan">الفترة الزمنية: لا توجد نقاط بعد</span>
+          </div>
+
+          <div class="map-canvas" id="mapCanvas">
+            <img src="./offline-map.png" alt="" class="offline-tile-layer" onerror="this.style.display='none'" />
+            <svg class="route-svg" id="routeSvg">
+              <polyline id="routePolyline" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="" />
+            </svg>
+            <div class="map-footer-bar">
+              <span>خريطة أوفلاين مدمجة + مسارات Supabase PostGIS</span>
+              <span id="routeSourceTag">المصدر: محلي</span>
+            </div>
+          </div>
+
+          <h2>تنبيهات الدخول والخروج من النطاقات</h2>
+          <div style="overflow-x:auto; margin-bottom:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>النوع</th>
+                  <th>الهدف</th>
+                  <th>النطاق</th>
+                  <th>المسافة</th>
+                  <th>الوقت</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+          </div>
+
+          <h2>سجل نقاط المسار للهدف المختار</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الإحداثيات</th>
+                  <th>حالة النطاق</th>
+                  <th>زمن الالتقاط</th>
+                  <th>المزامنة</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_USER = 'ameer';
+    const AUTH_PASS = '106831';
+    const AUTH_KEY = 'rased_auth_session_v1';
+
+    const SB_CFG_KEY = 'rased_supabase_cfg_v1';
+    const RECORDS_KEY = 'rased_local_records_v1';
+    const ZONES_KEY = 'rased_local_zones_v1';
+    const ALERTS_KEY = 'rased_local_alerts_v1';
+    let simulatedOffline = false;
+
+    const DEFAULT_ZONES = [
+      { zone_code: 'ZONE-MAIN-IBB', zone_name: 'نطاق الرصد الرئيسي - إب', lat: 13.9667, lon: 44.1833, radius_meters: 3000, is_active: true },
+    ];
+
+    function getSbConfig() {
+      return loadJson(SB_CFG_KEY, { url: '', anonKey: '' });
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('sbKeyInput').value.trim();
+      saveJson(SB_CFG_KEY, { url, anonKey });
+      manualSync().then(() => refreshDashboard());
+    }
+
+    function hasSupabaseConfig() {
+      const cfg = getSbConfig();
+      return Boolean(cfg.url && cfg.anonKey);
+    }
+
+    async function callRpc(fnName, bodyObj) {
+      const cfg = getSbConfig();
+      const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+        },
+        body: JSON.stringify(bodyObj),
+      });
+      if (!res.ok) throw new Error(`RPC ${fnName} failed (${res.status})`);
+      return res.json();
+    }
+
+    async function selectTable(tablePath) {
+      const cfg = getSbConfig();
+      const res = await fetch(`${cfg.url}/rest/v1/${tablePath}`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+        },
+      });
+      if (!res.ok) throw new Error(`SELECT ${tablePath} failed (${res.status})`);
+      return res.json();
+    }
+
+    function checkSession() {
+      const authed = sessionStorage.getItem(AUTH_KEY) === '1';
+      document.getElementById('loginScreen').classList.toggle('hidden', authed);
+      document.getElementById('appShell').classList.toggle('hidden', !authed);
+      if (authed) {
+        const cfg = getSbConfig();
+        document.getElementById('sbUrlInput').value = cfg.url || '';
+        document.getElementById('sbKeyInput').value = cfg.anonKey || '';
+        refreshDashboard();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('usernameInput').value.trim();
+      const p = document.getElementById('passwordInput').value;
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        document.getElementById('loginError').classList.add('hidden');
+        checkSession();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('passwordInput').value = '';
+      checkSession();
+    }
+
+    function isEffectivelyOnline() {
+      return navigator.onLine && !simulatedOffline;
+    }
+
+    function updateNetBadge() {
+      const badge = document.getElementById('netBadge');
+      if (isEffectivelyOnline()) {
+        badge.textContent = 'متصل (Online)';
+        badge.className = 'badge online';
+      } else {
+        badge.textContent = 'بدون إنترنت (Offline)';
+        badge.className = 'badge offline';
+      }
+    }
+
+    function toggleSimulatedOffline() {
+      simulatedOffline = !simulatedOffline;
+      updateNetBadge();
+      if (isEffectivelyOnline()) manualSync();
+      refreshDashboard();
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getSelectedTarget() {
+      const [target_code, target_name, category] = document.getElementById('targetSelect').value.split('|');
+      return { target_code, target_name, category };
+    }
+
+    async function fetchGeofences() {
+      let zones = loadJson(ZONES_KEY, DEFAULT_ZONES);
+      if (isEffectivelyOnline() && hasSupabaseConfig()) {
+        try {
+          const rows = await selectTable('geofence_zones?select=zone_code,zone_name,radius_meters,is_active&order=id.asc');
+          if (Array.isArray(rows) && rows.length > 0) {
+            const localMap = new Map(zones.map((z) => [z.zone_code, z]));
+            zones = rows.map((r) => ({
+              ...r,
+              lat: localMap.get(r.zone_code)?.lat ?? 13.9667,
+              lon: localMap.get(r.zone_code)?.lon ?? 44.1833,
+            }));
+            saveJson(ZONES_KEY, zones);
+          }
+        } catch {}
+      }
+      return zones;
+    }
+
+    async function createOrUpdateGeofence() {
+      const zone_code = document.getElementById('zoneCodeInput').value.trim();
+      const zone_name = document.getElementById('zoneNameInput').value.trim();
+      const lat = parseFloat(document.getElementById('zoneLatInput').value);
+      const lon = parseFloat(document.getElementById('zoneLonInput').value);
+      const radius_meters = parseFloat(document.getElementById('zoneRadiusInput').value);
+      if (!zone_code || !zone_name || Number.isNaN(lat) || Number.isNaN(lon) || Number.isNaN(radius_meters) || radius_meters <= 0) return;
+
+      const payload = { zone_code, zone_name, lat, lon, radius_meters, is_active: true };
+      const zones = loadJson(ZONES_KEY, DEFAULT_ZONES);
+      const idx = zones.findIndex((z) => z.zone_code === zone_code);
+      if (idx >= 0) zones[idx] = payload;
+      else zones.push(payload);
+      saveJson(ZONES_KEY, zones);
+
+      if (isEffectivelyOnline() && hasSupabaseConfig()) {
+        try {
+          await callRpc('rased_upsert_geofence', {
+            p_zone_code: zone_code,
+            p_zone_name: zone_name,
+            p_lat: lat,
+            p_lon: lon,
+            p_radius_meters: radius_meters,
+            p_is_active: true,
+          });
+        } catch {}
+      }
+      refreshDashboard();
+    }
+
+    async function toggleZoneActive(zoneCode, nextActive) {
+      const zones = loadJson(ZONES_KEY, DEFAULT_ZONES).map((z) => z.zone_code === zoneCode ? { ...z, is_active: nextActive } : z);
+      saveJson(ZONES_KEY, zones);
+
+      if (isEffectivelyOnline() && hasSupabaseConfig()) {
+        const z = zones.find((item) => item.zone_code === zoneCode);
+        if (z) {
+          try {
+            await callRpc('rased_upsert_geofence', {
+              p_zone_code: z.zone_code,
+              p_zone_name: z.zone_name,
+              p_lat: Number(z.lat),
+              p_lon: Number(z.lon),
+              p_radius_meters: Number(z.radius_meters),
+              p_is_active: Boolean(nextActive),
+            });
+          } catch {}
+        }
+      }
+      refreshDashboard();
+    }
+
+    function evaluateLocalTransitions(targetCode, lat, lon, capturedAt, zones) {
+      const records = loadJson(RECORDS_KEY, [])
+        .filter((r) => r.target_code === targetCode)
+        .sort((a, b) => new Date(a.captured_at) - new Date(b.captured_at));
+      const prevRecord = records[records.length - 1];
+      const alerts = loadJson(ALERTS_KEY, []);
+      let summary = 'خارج النطاقات';
+
+      zones.filter((z) => z.is_active !== false).forEach((z, idx) => {
+        const currDist = Math.round(haversineMeters(lat, lon, Number(z.lat), Number(z.lon)));
+        const currInside = currDist <= Number(z.radius_meters);
+        if (idx === 0) summary = currInside ? `داخل ${z.zone_name} (${currDist}م)` : `خارج ${z.zone_name} (${currDist}م)`;
+
+        if (prevRecord) {
+          const prevDist = Math.round(haversineMeters(Number(prevRecord.latitude), Number(prevRecord.longitude), Number(z.lat), Number(z.lon)));
+          const prevInside = prevDist <= Number(z.radius_meters);
+          if (prevInside !== currInside) {
+            alerts.unshift({
+              id: `${Date.now()}-${z.zone_code}-${Math.random().toString(16).slice(2, 6)}`,
+              transition_type: currInside ? 'ZONE_ENTRY' : 'ZONE_EXIT',
+              target_code: targetCode,
+              zone_name: z.zone_name,
+              distance_meters: currDist,
+              captured_at: capturedAt,
+            });
+          }
+        }
+      });
+
+      saveJson(ALERTS_KEY, alerts.slice(0, 100));
+      return summary;
+    }
+
+    function recordPoint() {
+      const target = getSelectedTarget();
+      const latitude = parseFloat(document.getElementById('latInput').value);
+      const longitude = parseFloat(document.getElementById('lonInput').value);
+      const captured_at = new Date().toISOString();
+      const zones = loadJson(ZONES_KEY, DEFAULT_ZONES);
+      const zoneSummary = evaluateLocalTransitions(target.target_code, latitude, longitude, captured_at, zones);
+
+      const records = loadJson(RECORDS_KEY, []);
+      records.unshift({
+        event_id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        target_code: target.target_code,
+        target_name: target.target_name,
+        category: target.category,
+        latitude,
+        longitude,
+        zone: zoneSummary,
+        captured_at,
+        is_offline_synced: !isEffectivelyOnline(),
+        sync_status: 'PENDING',
+      });
+      saveJson(RECORDS_KEY, records);
+      refreshDashboard();
+      if (isEffectivelyOnline() && hasSupabaseConfig()) manualSync();
+    }
+
+    function simulateRandomMove() {
+      const prevLat = parseFloat(document.getElementById('latInput').value) || 13.9667;
+      const prevLon = parseFloat(document.getElementById('lonInput').value) || 44.1833;
+      document.getElementById('latInput').value = Math.max(13.94, Math.min(14.00, prevLat + (Math.random() - 0.5) * 0.015)).toFixed(4);
+      document.getElementById('lonInput').value = Math.max(44.15, Math.min(44.22, prevLon + (Math.random() - 0.5) * 0.015)).toFixed(4);
+      recordPoint();
+    }
+
+    async function manualSync() {
+      if (!isEffectivelyOnline() || !hasSupabaseConfig()) return;
+      const records = loadJson(RECORDS_KEY, []);
+      const pending = records.filter((r) => r.sync_status === 'PENDING');
+      if (!pending.length) return;
+
+      try {
+        const res = await callRpc('rased_sync_events', { p_events: pending });
+        if (res && res.ok) {
+          saveJson(RECORDS_KEY, records.map((r) => ({ ...r, sync_status: 'SYNCED' })));
+          refreshDashboard();
+        }
+      } catch {}
+    }
+
+    async function fetchAlerts() {
+      let alerts = loadJson(ALERTS_KEY, []);
+      if (isEffectivelyOnline() && hasSupabaseConfig()) {
+        try {
+          const rows = await selectTable('geofence_alerts?select=*&order=captured_at.desc,id.desc&limit=20');
+          if (Array.isArray(rows) && rows.length > 0) {
+            alerts = rows;
+            saveJson(ALERTS_KEY, alerts);
+          }
+        } catch {}
+      }
+      return alerts;
+    }
+
+    function computeLocalRoute(records, targetCode) {
+      const ordered = records
+        .filter((r) => r.target_code === targetCode)
+        .sort((a, b) => new Date(a.captured_at) - new Date(b.captured_at));
+      let totalMeters = 0;
+      for (let i = 1; i < ordered.length; i++) {
+        totalMeters += haversineMeters(Number(ordered[i - 1].latitude), Number(ordered[i - 1].longitude), Number(ordered[i].latitude), Number(ordered[i].longitude));
+      }
+      return {
+        points_count: ordered.length,
+        total_distance_meters: Math.round(totalMeters),
+        started_at: ordered[0]?.captured_at || null,
+        ended_at: ordered[ordered.length - 1]?.captured_at || null,
+        waypoints: ordered,
+        source: 'محلي (Offline)',
+      };
+    }
+
+    async function fetchRoute(targetCode, localRecords) {
+      if (isEffectivelyOnline() && hasSupabaseConfig()) {
+        try {
+          const data = await callRpc('rased_get_target_route', { p_target_code: targetCode });
+          if (data && Array.isArray(data.waypoints) && data.waypoints.length > 0) {
+            return { ...data, source: 'Supabase PostGIS' };
+          }
+        } catch {}
+      }
+      return computeLocalRoute(localRecords, targetCode);
+    }
+
+    function projectToCanvas(lat, lon, width, height) {
+      const xPct = Math.max(8, Math.min(92, 50 + (lon - 44.1833) * 1400));
+      const yPct = Math.max(14, Math.min(84, 50 - (lat - 13.9667) * 1400));
+      return { x: (xPct / 100) * width, y: (yPct / 100) * height };
+    }
+
+    function renderMap(zones, waypoints) {
+      const canvas = document.getElementById('mapCanvas');
+      const polylineEl = document.getElementById('routePolyline');
+      canvas.querySelectorAll('.zone-ring, .zone-label, .route-dot, .route-tag').forEach((el) => el.remove());
+
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || 600;
+      const height = rect.height || 330;
+
+      zones.forEach((z) => {
+        const center = projectToCanvas(Number(z.lat ?? 13.9667), Number(z.lon ?? 44.1833), width, height);
+        const diameterPx = Math.max(44, Math.min(210, (Number(z.radius_meters) / 3000) * 125));
+        const ring = document.createElement('div');
+        ring.className = `zone-ring ${z.is_active === false ? 'inactive' : ''}`;
+        ring.style.left = `${center.x}px`;
+        ring.style.top = `${center.y}px`;
+        ring.style.width = `${diameterPx}px`;
+        ring.style.height = `${diameterPx}px`;
+        canvas.appendChild(ring);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'zone-label';
+        lbl.style.left = `${center.x}px`;
+        lbl.style.top = `${center.y - diameterPx / 2}px`;
+        lbl.textContent = `${z.zone_name} (${z.radius_meters}م)`;
+        canvas.appendChild(lbl);
+      });
+
+      if (!waypoints || !waypoints.length) {
+        polylineEl.setAttribute('points', '');
+        return;
+      }
+
+      const coords = waypoints.map((wp) => projectToCanvas(Number(wp.latitude), Number(wp.longitude), width, height));
+      polylineEl.setAttribute('points', coords.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+
+      waypoints.forEach((wp, idx) => {
+        const pt = coords[idx];
+        const isStart = idx === 0;
+        const isEnd = idx === waypoints.length - 1;
+        const isPending = wp.sync_status === 'PENDING';
+        const dot = document.createElement('div');
+        dot.className = `route-dot ${isStart ? 'start' : ''} ${isEnd ? 'end' : ''} ${!isStart && !isEnd && isPending ? 'pending' : ''}`;
+        dot.style.left = `${pt.x}px`;
+        dot.style.top = `${pt.y}px`;
+        canvas.appendChild(dot);
+
+        if (isStart || isEnd) {
+          const tag = document.createElement('div');
+          tag.className = 'route-tag';
+          tag.style.left = `${pt.x}px`;
+          tag.style.top = `${pt.y}px`;
+          tag.textContent = isStart ? 'البداية' : 'آخر موقع';
+          canvas.appendChild(tag);
+        }
+      });
+    }
+
+    function renderZonesList(zones) {
+      document.getElementById('zonesList').innerHTML = zones.map((z) => {
+        const active = z.is_active !== false;
+        return `
+          <div class="zone-item">
+            <div>
+              <strong>${z.zone_name}</strong> (${z.zone_code})<br/>
+              <span style="color:#94a3b8">نصف القطر: ${z.radius_meters}م | ${active ? 'نشط' : 'معطل'}</span>
+            </div>
+            <button class="btn-mini" onclick="toggleZoneActive('${z.zone_code}', ${!active})">${active ? 'تعطيل' : 'تفعيل'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function refreshDashboard() {
+      updateNetBadge();
+      const target = getSelectedTarget();
+      const records = loadJson(RECORDS_KEY, []);
+      const zones = await fetchGeofences();
+      const alerts = await fetchAlerts();
+      const routeData = await fetchRoute(target.target_code, records);
+
+      const pending = records.filter((r) => r.sync_status === 'PENDING').length;
+      const synced = records.filter((r) => r.sync_status === 'SYNCED').length;
+      const totalMeters = Number(routeData.total_distance_meters || 0);
+
+      document.getElementById('totalDistanceMeters').textContent = `${totalMeters.toLocaleString('ar-YE')} م`;
+      document.getElementById('totalDistanceKm').textContent = `${(totalMeters / 1000).toFixed(2)} كم`;
+      document.getElementById('alertsCount').textContent = alerts.length;
+      document.getElementById('pendingCount').textContent = pending;
+      document.getElementById('syncedCount').textContent = synced;
+      document.getElementById('routeSourceTag').textContent = `المصدر: ${routeData.source || 'محلي'}`;
+      document.getElementById('activeTargetTitle').textContent = `الهدف النشط: ${target.target_code} — ${target.target_name}`;
+
+      if (routeData.started_at && routeData.ended_at) {
+        document.getElementById('routeTimeSpan').textContent =
+          `من ${new Date(routeData.started_at).toLocaleTimeString('ar-YE')} إلى ${new Date(routeData.ended_at).toLocaleTimeString('ar-YE')}`;
+      } else {
+        document.getElementById('routeTimeSpan').textContent = 'الفترة الزمنية: لا توجد نقاط بعد';
+      }
+
+      renderZonesList(zones);
+      renderMap(zones, routeData.waypoints || []);
+
+      document.getElementById('alertsBody').innerHTML = alerts.slice(0, 12).map((a) => {
+        const isEntry = a.transition_type === 'ZONE_ENTRY';
+        return `
+          <tr>
+            <td class="${isEntry ? 'alert-entry' : 'alert-exit'}">${isEntry ? 'دخول نطاق' : 'خروج من نطاق'}</td>
+            <td>${a.target_code}</td>
+            <td>${a.zone_name}</td>
+            <td>${a.distance_meters} م</td>
+            <td>${new Date(a.captured_at).toLocaleTimeString('ar-YE')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const waypoints = routeData.waypoints || [];
+      const reversed = [...waypoints].reverse().slice(0, 20);
+      document.getElementById('logsBody').innerHTML = reversed.map((r, idx) => {
+        const isPending = r.sync_status === 'PENDING';
+        return `
+          <tr>
+            <td>#${waypoints.length - idx}</td>
+            <td>${Number(r.latitude).toFixed(4)}, ${Number(r.longitude).toFixed(4)}</td>
+            <td>${r.geofence_alert || r.zone || '—'}</td>
+            <td>${new Date(r.captured_at).toLocaleTimeString('ar-YE')}</td>
+            <td class="${isPending ? 'tag-pending' : 'tag-synced'}">${isPending ? 'معلق' : 'مزامن'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('online', () => { updateNetBadge(); manualSync(); if (sessionStorage.getItem(AUTH_KEY) === '1') refreshDashboard(); });
+    window.addEventListener('offline', () => { updateNetBadge(); if (sessionStorage.getItem(AUTH_KEY) === '1') refreshDashboard(); });
+    window.addEventListener('resize', () => { if (sessionStorage.getItem(AUTH_KEY) === '1') refreshDashboard(); });
+    checkSession();
+  </script>
+</body>
+</html>
