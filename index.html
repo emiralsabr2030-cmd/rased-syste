@@ -146,8 +146,8 @@
           <h2>ربط قاعدة بيانات Supabase</h2>
           <label>Supabase Project URL</label>
           <input id="sbUrlInput" type="text" placeholder="https://xxxx.supabase.co" />
-          <label>Supabase Anon Key</label>
-          <input id="sbKeyInput" type="password" placeholder="eyJhbGciOi..." />
+          <label>Supabase Publishable Key</label>
+          <input id="sbKeyInput" type="password" placeholder="sb_publishable_..." />
           <button class="btn-primary" onclick="saveSupabaseConfig()">حفظ ربط Supabase والمزامنة</button>
         </div>
 
@@ -288,6 +288,9 @@
     const AUTH_PASS = '106831';
     const AUTH_KEY = 'rased_auth_session_v1';
 
+    const DEFAULT_SUPABASE_URL = 'https://ynlgjfkydubavhmokllq.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable__QgihIo6T39FDXhKS0pKCg_q0UUWpPU';
+
     const SB_CFG_KEY = 'rased_supabase_cfg_v1';
     const RECORDS_KEY = 'rased_local_records_v1';
     const ZONES_KEY = 'rased_local_zones_v1';
@@ -299,12 +302,16 @@
     ];
 
     function getSbConfig() {
-      return loadJson(SB_CFG_KEY, { url: '', anonKey: '' });
+      const saved = loadJson(SB_CFG_KEY, {});
+      return {
+        url: (saved.url || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, ''),
+        anonKey: (saved.anonKey || DEFAULT_SUPABASE_ANON_KEY).trim(),
+      };
     }
 
     function saveSupabaseConfig() {
-      const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
-      const anonKey = document.getElementById('sbKeyInput').value.trim();
+      const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '') || DEFAULT_SUPABASE_URL;
+      const anonKey = document.getElementById('sbKeyInput').value.trim() || DEFAULT_SUPABASE_ANON_KEY;
       saveJson(SB_CFG_KEY, { url, anonKey });
       manualSync().then(() => refreshDashboard());
     }
@@ -349,7 +356,7 @@
         const cfg = getSbConfig();
         document.getElementById('sbUrlInput').value = cfg.url || '';
         document.getElementById('sbKeyInput').value = cfg.anonKey || '';
-        refreshDashboard();
+        manualSync().finally(() => refreshDashboard());
       }
     }
 
