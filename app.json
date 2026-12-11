@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Rased",
+    "slug": "rased-mobile",
+    "android": {
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "ios": {
+      "infoPlist": {
+        "UIBackgroundModes": ["location"],
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "يحتاج نظام راصد إلى موقعك في الخلفية لتسجيل نقاط التتبع وحفظها محلياً عند انقطاع الإنترنت.",
+        "NSLocationWhenInUseUsageDescription": "يحتاج نظام راصد إلى موقعك لتحديد إحداثيات الهدف."
+      }
+    }
+  }
+}
