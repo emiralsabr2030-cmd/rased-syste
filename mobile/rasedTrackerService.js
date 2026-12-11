@@ -2,9 +2,8 @@ import * as Location from 'expo-location';
 import * as Network from 'expo-network';
 import { getPendingGpsEvents, markEventsAsSynced, saveGpsEventLocally } from './rasedDb';
 
-// ضع رابط مشروع Supabase ومفتاح Anon Key هنا
-export const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-export const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+export const SUPABASE_URL = 'https://ynlgjfkydubavhmokllq.supabase.co';
+export const SUPABASE_ANON_KEY = 'sb_publishable__QgihIo6T39FDXhKS0pKCg_q0UUWpPU';
 
 export async function checkNetworkReachability() {
   const state = await Network.getNetworkStateAsync();
@@ -41,7 +40,7 @@ export async function captureAndStoreRealGps({ targetCode, targetName }) {
 export async function syncPendingEventsToServer() {
   const isOnline = await checkNetworkReachability();
   if (!isOnline) return { synced: 0, online: false, status: 'OFFLINE' };
-  if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('YOUR-PROJECT')) {
+  if (!SUPABASE_URL.startsWith('https://')) {
     return { synced: 0, online: true, status: 'CONFIG_REQUIRED' };
   }
 
