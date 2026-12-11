@@ -422,7 +422,7 @@
       <input id="loginUser" type="text" autocomplete="username" required />
       <label for="loginPass">رمز المرور الأمني</label>
       <input id="loginPass" type="password" autocomplete="current-password" required />
-      <button type="submit" class="btn-gold" style="margin-top: 16px;">تحقق ودخول إلى مركز القيادة</button>
+      <button id="loginSubmitBtn" type="button" onclick="handleLogin(event)" class="btn-gold" style="margin-top: 16px;">تحقق ودخول إلى مركز القيادة</button>
     </form>
   </div>
 
@@ -696,6 +696,23 @@
     const AUTH_PASS = '106831';
     const SESSION_KEY = 'rased_v3_session';
     const LOCK_KEY = 'rased_v3_locked';
+    const memStore = new Map();
+
+    function setSessionFlag(key, val) {
+      memStore.set(key, String(val));
+      try { sessionStorage.setItem(key, String(val)); } catch {}
+    }
+    function getSessionFlag(key) {
+      try {
+        const v = sessionStorage.getItem(key);
+        if (v !== null) return v;
+      } catch {}
+      return memStore.get(key) || null;
+    }
+    function clearSessionFlag(key) {
+      memStore.delete(key);
+      try { sessionStorage.removeItem(key); } catch {}
+    }
 
     const DEFAULT_SB_URL = 'https://ynlgjfkydubavhmokllq.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable__QgihIo6T39FDXhKS0pKCg_q0UUWpPU';
@@ -725,9 +742,16 @@
     let zonesLayer = null;
 
     function loadJson(k, fb) {
-      try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; }
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw !== null) return JSON.parse(raw) ?? fb;
+      } catch {}
+      return memStore.has(k) ? memStore.get(k) : fb;
     }
-    function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    function saveJson(k, v) {
+      memStore.set(k, v);
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
 
     function playAcousticAlert() {
       if (!soundAlertEnabled) return;
@@ -836,46 +860,55 @@
     }
 
     function checkAuth() {
-      const authed = sessionStorage.getItem(SESSION_KEY) === '1';
-      const locked = sessionStorage.getItem(LOCK_KEY) === '1';
-      document.getElementById('gateScreen').classList.toggle('hidden', authed && !locked);
-      document.getElementById('cmdShell').classList.toggle('hidden', !(authed && !locked));
+      const authed = getSessionFlag(SESSION_KEY) === '1';
+      const locked = getSessionFlag(LOCK_KEY) === '1';
+      const gate = document.getElementById('gateScreen');
+      const shell = document.getElementById('cmdShell');
+      if (gate) gate.classList.toggle('hidden', authed && !locked);
+      if (shell) shell.classList.toggle('hidden', !(authed && !locked));
       if (authed && !locked) {
         const cfg = getSbConfig();
         document.getElementById('sbUrl').value = cfg.url;
         document.getElementById('sbKey').value = cfg.key;
         hydrateTargetSelector();
         initMapIfNeeded();
+        if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 120);
         renderAudit();
         syncAllNow().finally(() => refreshAll());
       }
     }
 
     function handleLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      const uEl = document.getElementById('loginUser');
+      const pEl = document.getElementById('loginPass');
+      const errEl = document.getElementById('gateError');
+      const u = (uEl ? uEl.value : '').trim().toLowerCase();
+      const p = (pEl ? pEl.value : '').trim();
       if (u === AUTH_USER && p === AUTH_PASS) {
-        sessionStorage.setItem(SESSION_KEY, '1');
-        sessionStorage.removeItem(LOCK_KEY);
-        document.getElementById('gateError').classList.add('hidden');
+        setSessionFlag(SESSION_KEY, '1');
+        clearSessionFlag(LOCK_KEY);
+        if (errEl) errEl.classList.add('hidden');
         pushAudit('تسجيل دخول ناجح للمشغّل ameer');
         checkAuth();
-      } else {
-        document.getElementById('gateError').classList.remove('hidden');
+      } else if (errEl) {
+        errEl.textContent = 'بيانات الدخول غير صحيحة (المشغّل: ameer | الرمز: 106831).';
+        errEl.classList.remove('hidden');
       }
+      return false;
     }
 
     function lockSession() {
-      sessionStorage.setItem(LOCK_KEY, '1');
+      setSessionFlag(LOCK_KEY, '1');
       pushAudit('قفل شاشة مركز القيادة');
       checkAuth();
     }
 
     function logoutSession() {
-      sessionStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(LOCK_KEY);
-      document.getElementById('loginPass').value = '';
+      clearSessionFlag(SESSION_KEY);
+      clearSessionFlag(LOCK_KEY);
+      const pEl = document.getElementById('loginPass');
+      if (pEl) pEl.value = '';
       checkAuth();
     }
 
@@ -1399,8 +1432,16 @@
       if (clk) clk.textContent = new Date().toLocaleTimeString('ar-YE');
     }, 1000);
 
+    const loginBtn = document.getElementById('loginSubmitBtn');
+    if (loginBtn) {
+      loginBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        handleLogin(ev);
+      });
+    }
+
     setInterval(() => {
-      if (sessionStorage.getItem(SESSION_KEY) === '1' && sessionStorage.getItem(LOCK_KEY) !== '1' && isOnline()) {
+      if (getSessionFlag(SESSION_KEY) === '1' && getSessionFlag(LOCK_KEY) !== '1' && isOnline()) {
         syncAllNow().finally(() => refreshAll());
       }
     }, 15000);
