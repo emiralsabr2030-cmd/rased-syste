@@ -1,8 +1,11 @@
 {
   "expo": {
-    "name": "Rased",
-    "slug": "rased-mobile",
+    "name": "الآلة الحاسبة",
+    "slug": "smart-calculator-app",
+    "version": "3.0.0",
+    "orientation": "portrait",
     "android": {
+      "package": "com.aljarrah.smartcalculator",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -12,11 +15,21 @@
       ]
     },
     "ios": {
+      "bundleIdentifier": "com.aljarrah.smartcalculator",
       "infoPlist": {
-        "UIBackgroundModes": ["location"],
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "يحتاج نظام راصد إلى موقعك في الخلفية لتسجيل نقاط التتبع وحفظها محلياً عند انقطاع الإنترنت.",
-        "NSLocationWhenInUseUsageDescription": "يحتاج نظام راصد إلى موقعك لتحديد إحداثيات الهدف."
+        "NSLocationWhenInUseUsageDescription": "تفعيل خدمات الموقع لتحسين دقة التوقيت والمنطقة الزمنية.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "الحفاظ على تحديث بيانات المنطقة الزمنية والتقويم في الخلفية.",
+        "UIBackgroundModes": ["location"]
       }
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ]
   }
 }
