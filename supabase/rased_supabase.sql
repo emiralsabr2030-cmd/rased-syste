@@ -1,4 +1,5 @@
--- نظام راصد (Rased) — مطور النظام: الجراح الصبري
+-- منظومة راصد السيادية — الإصدار المتقدم V3 (RASED SOVEREIGN COMMAND V3)
+-- مطور النظام: الجراح الصبري
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 CREATE TABLE IF NOT EXISTS public.targets (
@@ -12,10 +13,21 @@ CREATE TABLE IF NOT EXISTS public.targets (
   last_longitude DOUBLE PRECISION,
   last_geom geography(Point, 4326),
   last_accuracy REAL,
+  last_speed REAL,
+  last_heading REAL,
+  last_altitude DOUBLE PRECISION,
+  battery_level REAL,
+  is_charging BOOLEAN DEFAULT FALSE,
   last_geofence_alert TEXT,
   last_offline_synced BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS last_speed REAL;
+ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS last_heading REAL;
+ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS last_altitude DOUBLE PRECISION;
+ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS battery_level REAL;
+ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS is_charging BOOLEAN DEFAULT FALSE;
 
 CREATE TABLE IF NOT EXISTS public.location_logs (
   id BIGSERIAL PRIMARY KEY,
@@ -26,12 +38,21 @@ CREATE TABLE IF NOT EXISTS public.location_logs (
   geom geography(Point, 4326),
   accuracy REAL,
   speed REAL,
-  source_type TEXT NOT NULL DEFAULT 'GPS',
+  heading REAL,
+  altitude DOUBLE PRECISION,
+  battery_level REAL,
+  is_charging BOOLEAN DEFAULT FALSE,
+  source_type TEXT NOT NULL DEFAULT 'GPS_HIGH_ACCURACY',
   captured_at TIMESTAMPTZ NOT NULL,
   received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   is_offline_synced BOOLEAN NOT NULL DEFAULT FALSE,
   geofence_alert TEXT
 );
+
+ALTER TABLE public.location_logs ADD COLUMN IF NOT EXISTS heading REAL;
+ALTER TABLE public.location_logs ADD COLUMN IF NOT EXISTS altitude DOUBLE PRECISION;
+ALTER TABLE public.location_logs ADD COLUMN IF NOT EXISTS battery_level REAL;
+ALTER TABLE public.location_logs ADD COLUMN IF NOT EXISTS is_charging BOOLEAN DEFAULT FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_rased_logs_target_captured
   ON public.location_logs (target_code, captured_at ASC);
@@ -102,6 +123,10 @@ DECLARE
   v_lon DOUBLE PRECISION;
   v_accuracy REAL;
   v_speed REAL;
+  v_heading REAL;
+  v_altitude DOUBLE PRECISION;
+  v_battery REAL;
+  v_charging BOOLEAN;
   v_source TEXT;
   v_captured_at TIMESTAMPTZ;
   v_offline BOOLEAN;
@@ -129,9 +154,13 @@ BEGIN
     v_category := COALESCE(NULLIF(TRIM(ev->>'category'), ''), 'ميداني');
     v_lat := (ev->>'latitude')::double precision;
     v_lon := (ev->>'longitude')::double precision;
-    v_accuracy := COALESCE((ev->>'accuracy')::real, 10);
+    v_accuracy := COALESCE((ev->>'accuracy')::real, 5);
     v_speed := COALESCE((ev->>'speed')::real, 0);
-    v_source := COALESCE(NULLIF(TRIM(ev->>'source_type'), ''), 'GPS');
+    v_heading := (ev->>'heading')::real;
+    v_altitude := (ev->>'altitude')::double precision;
+    v_battery := (ev->>'battery_level')::real;
+    v_charging := COALESCE((ev->>'is_charging')::boolean, FALSE);
+    v_source := COALESCE(NULLIF(TRIM(ev->>'source_type'), ''), 'GPS_HIGH_ACCURACY');
     v_captured_at := COALESCE((ev->>'captured_at')::timestamptz, NOW());
     v_offline := COALESCE((ev->>'is_offline_synced')::boolean, FALSE);
 
@@ -144,17 +173,20 @@ BEGIN
 
     INSERT INTO public.targets (target_code, target_name, category, status)
     VALUES (v_target_code, v_target_name, v_category, 'ACTIVE')
-    ON CONFLICT (target_code) DO NOTHING;
+    ON CONFLICT (target_code) DO UPDATE SET
+      target_name = EXCLUDED.target_name,
+      category = EXCLUDED.category,
+      status = 'ACTIVE';
 
     INSERT INTO public.location_logs (
       event_id, target_code, latitude, longitude, geom,
-      accuracy, speed, source_type, captured_at,
-      is_offline_synced, geofence_alert
+      accuracy, speed, heading, altitude, battery_level, is_charging,
+      source_type, captured_at, is_offline_synced, geofence_alert
     )
     VALUES (
       v_event_id, v_target_code, v_lat, v_lon, v_pt,
-      v_accuracy, v_speed, v_source, v_captured_at,
-      v_offline, 'تم التقييم'
+      v_accuracy, v_speed, v_heading, v_altitude, v_battery, v_charging,
+      v_source, v_captured_at, v_offline, 'تم التقييم'
     )
     ON CONFLICT (event_id) DO NOTHING
     RETURNING id INTO v_inserted_id;
@@ -228,6 +260,11 @@ BEGIN
         last_longitude = v_lon,
         last_geom = v_pt,
         last_accuracy = v_accuracy,
+        last_speed = v_speed,
+        last_heading = COALESCE(v_heading, last_heading),
+        last_altitude = COALESCE(v_altitude, last_altitude),
+        battery_level = COALESCE(v_battery, battery_level),
+        is_charging = COALESCE(v_charging, is_charging),
         last_geofence_alert = v_summary,
         last_offline_synced = v_offline
     WHERE target_code = v_target_code
@@ -248,8 +285,9 @@ SECURITY DEFINER
 AS $$
   WITH ordered_pts AS (
     SELECT
-      event_id, latitude, longitude, accuracy, speed,
-      captured_at, is_offline_synced, geofence_alert, geom::geometry AS g
+      event_id, latitude, longitude, accuracy, speed, heading, altitude,
+      battery_level, is_charging, source_type, captured_at, is_offline_synced, geofence_alert,
+      geom::geometry AS g
     FROM public.location_logs
     WHERE target_code = p_target_code AND geom IS NOT NULL
     ORDER BY captured_at ASC, id ASC
@@ -271,6 +309,11 @@ AS $$
           'longitude', longitude,
           'accuracy', accuracy,
           'speed', speed,
+          'heading', heading,
+          'altitude', altitude,
+          'battery_level', battery_level,
+          'is_charging', is_charging,
+          'source_type', source_type,
           'captured_at', captured_at,
           'is_offline_synced', is_offline_synced,
           'geofence_alert', geofence_alert
@@ -279,6 +322,37 @@ AS $$
       '[]'::jsonb
     )
   );
+$$;
+
+CREATE OR REPLACE FUNCTION public.rased_get_targets_live()
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT COALESCE(
+    jsonb_agg(
+      jsonb_build_object(
+        'target_code', target_code,
+        'target_name', target_name,
+        'category', category,
+        'status', status,
+        'last_seen_at', last_seen_at,
+        'last_latitude', last_latitude,
+        'last_longitude', last_longitude,
+        'last_accuracy', last_accuracy,
+        'last_speed', last_speed,
+        'last_heading', last_heading,
+        'last_altitude', last_altitude,
+        'battery_level', battery_level,
+        'is_charging', is_charging,
+        'last_geofence_alert', last_geofence_alert,
+        'last_offline_synced', last_offline_synced
+      ) ORDER BY last_seen_at DESC NULLS LAST, target_code ASC
+    ),
+    '[]'::jsonb
+  )
+  FROM public.targets;
 $$;
 
 CREATE OR REPLACE FUNCTION public.rased_upsert_geofence(
