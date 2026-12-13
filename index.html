@@ -1076,13 +1076,15 @@
       let zones = loadJson(LS_ZONES, DEFAULT_ZONES);
       if (isOnline()) {
         try {
-          const rows = await queryTable('geofence_zones?select=zone_code,zone_name,radius_meters,is_active&order=id.asc');
+          const rows = await callRpc('rased_get_geofences', {});
           if (Array.isArray(rows) && rows.length) {
-            const mapByCode = new Map(zones.map(z => [z.zone_code, z]));
             zones = rows.map(r => ({
-              ...r,
-              lat: mapByCode.get(r.zone_code)?.lat ?? 13.9667,
-              lon: mapByCode.get(r.zone_code)?.lon ?? 44.1833,
+              zone_code: r.zone_code,
+              zone_name: r.zone_name,
+              lat: Number(r.lat ?? 13.9667),
+              lon: Number(r.lon ?? 44.1833),
+              radius_meters: Number(r.radius_meters ?? 1500),
+              is_active: r.is_active !== false,
             }));
             saveJson(LS_ZONES, zones);
           }
