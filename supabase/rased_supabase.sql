@@ -1,5 +1,7 @@
 -- منظومة راصد السيادية — الإصدار المتقدم V3 (RASED SOVEREIGN COMMAND V3)
 -- مطور النظام: الجراح الصبري
+-- قاعدة بيانات مكانية متكاملة (PostGIS + Geofencing + RPC + Realtime)
+
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 CREATE TABLE IF NOT EXISTS public.targets (
@@ -29,10 +31,17 @@ ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS last_altitude DOUBLE PRECISI
 ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS battery_level REAL;
 ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS is_charging BOOLEAN DEFAULT FALSE;
 
+INSERT INTO public.targets (target_code, target_name, category, status)
+VALUES
+  ('TGT-01', 'وحدة الرصد الميداني - 01', 'ميداني', 'ACTIVE'),
+  ('TGT-02', 'مركبة متابعة - 02', 'مركبة', 'ACTIVE'),
+  ('TGT-03', 'نقطة تحقق - 03', 'نقطة', 'ACTIVE')
+ON CONFLICT (target_code) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS public.location_logs (
   id BIGSERIAL PRIMARY KEY,
   event_id UUID UNIQUE NOT NULL,
-  target_code TEXT NOT NULL REFERENCES public.targets(target_code),
+  target_code TEXT NOT NULL REFERENCES public.targets(target_code) ON DELETE CASCADE,
   latitude DOUBLE PRECISION NOT NULL,
   longitude DOUBLE PRECISION NOT NULL,
   geom geography(Point, 4326),
@@ -86,8 +95,8 @@ CREATE TABLE IF NOT EXISTS public.target_zone_states (
 CREATE TABLE IF NOT EXISTS public.geofence_alerts (
   id BIGSERIAL PRIMARY KEY,
   event_id UUID NOT NULL,
-  target_code TEXT NOT NULL REFERENCES public.targets(target_code),
-  zone_code TEXT NOT NULL REFERENCES public.geofence_zones(zone_code),
+  target_code TEXT NOT NULL REFERENCES public.targets(target_code) ON DELETE CASCADE,
+  zone_code TEXT NOT NULL REFERENCES public.geofence_zones(zone_code) ON DELETE CASCADE,
   zone_name TEXT NOT NULL,
   transition_type TEXT NOT NULL CHECK (transition_type IN ('ZONE_ENTRY', 'ZONE_EXIT')),
   message TEXT NOT NULL,
@@ -97,6 +106,9 @@ CREATE TABLE IF NOT EXISTS public.geofence_alerts (
   captured_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_rased_alerts_captured
+  ON public.geofence_alerts (captured_at DESC, id DESC);
 
 INSERT INTO public.geofence_zones (zone_code, zone_name, center_geom, radius_meters, alert_type)
 VALUES (
@@ -112,6 +124,7 @@ CREATE OR REPLACE FUNCTION public.rased_sync_events(p_events JSONB)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
   ev JSONB;
@@ -148,8 +161,13 @@ BEGIN
 
   FOR ev IN SELECT * FROM jsonb_array_elements(p_events)
   LOOP
-    v_event_id := (ev->>'event_id')::uuid;
-    v_target_code := COALESCE(NULLIF(TRIM(ev->>'target_code'), ''), 'TGT-01');
+    BEGIN
+      v_event_id := (ev->>'event_id')::uuid;
+    EXCEPTION WHEN OTHERS THEN
+      v_event_id := gen_random_uuid();
+    END;
+
+    v_target_code := UPPER(COALESCE(NULLIF(TRIM(ev->>'target_code'), ''), 'TGT-01'));
     v_target_name := COALESCE(NULLIF(TRIM(ev->>'target_name'), ''), 'وحدة رصد ' || v_target_code);
     v_category := COALESCE(NULLIF(TRIM(ev->>'category'), ''), 'ميداني');
     v_lat := (ev->>'latitude')::double precision;
@@ -164,18 +182,21 @@ BEGIN
     v_captured_at := COALESCE((ev->>'captured_at')::timestamptz, NOW());
     v_offline := COALESCE((ev->>'is_offline_synced')::boolean, FALSE);
 
-    IF v_event_id IS NULL OR v_lat IS NULL OR v_lon IS NULL THEN
-      v_results := v_results || jsonb_build_object('status', 'INVALID');
+    IF v_lat IS NULL OR v_lon IS NULL OR v_lat < -90 OR v_lat > 90 OR v_lon < -180 OR v_lon > 180 THEN
+      v_results := v_results || jsonb_build_object('event_id', v_event_id, 'status', 'INVALID');
       CONTINUE;
     END IF;
 
     v_pt := ST_SetSRID(ST_MakePoint(v_lon, v_lat), 4326)::geography;
+    v_summary := 'خارج النطاقات';
+    v_first_zone := TRUE;
+    v_inserted_id := NULL;
 
     INSERT INTO public.targets (target_code, target_name, category, status)
     VALUES (v_target_code, v_target_name, v_category, 'ACTIVE')
     ON CONFLICT (target_code) DO UPDATE SET
-      target_name = EXCLUDED.target_name,
-      category = EXCLUDED.category,
+      target_name = COALESCE(NULLIF(EXCLUDED.target_name, ''), public.targets.target_name),
+      category = COALESCE(NULLIF(EXCLUDED.category, ''), public.targets.category),
       status = 'ACTIVE';
 
     INSERT INTO public.location_logs (
@@ -282,6 +303,7 @@ RETURNS JSONB
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
+SET search_path = public
 AS $$
   WITH ordered_pts AS (
     SELECT
@@ -289,11 +311,11 @@ AS $$
       battery_level, is_charging, source_type, captured_at, is_offline_synced, geofence_alert,
       geom::geometry AS g
     FROM public.location_logs
-    WHERE target_code = p_target_code AND geom IS NOT NULL
+    WHERE target_code = UPPER(TRIM(p_target_code)) AND geom IS NOT NULL
     ORDER BY captured_at ASC, id ASC
   )
   SELECT jsonb_build_object(
-    'target_code', p_target_code,
+    'target_code', UPPER(TRIM(p_target_code)),
     'points_count', COALESCE((SELECT COUNT(*) FROM ordered_pts), 0),
     'started_at', (SELECT MIN(captured_at) FROM ordered_pts),
     'ended_at', (SELECT MAX(captured_at) FROM ordered_pts),
@@ -329,6 +351,7 @@ RETURNS JSONB
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
+SET search_path = public
 AS $$
   SELECT COALESCE(
     jsonb_agg(
@@ -366,12 +389,19 @@ CREATE OR REPLACE FUNCTION public.rased_upsert_geofence(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE
   v_row RECORD;
 BEGIN
   INSERT INTO public.geofence_zones (zone_code, zone_name, center_geom, radius_meters, is_active)
-  VALUES (p_zone_code, p_zone_name, ST_SetSRID(ST_MakePoint(p_lon, p_lat), 4326)::geography, p_radius_meters, COALESCE(p_is_active, TRUE))
+  VALUES (
+    UPPER(TRIM(p_zone_code)),
+    TRIM(p_zone_name),
+    ST_SetSRID(ST_MakePoint(p_lon, p_lat), 4326)::geography,
+    p_radius_meters,
+    COALESCE(p_is_active, TRUE)
+  )
   ON CONFLICT (zone_code) DO UPDATE SET
     zone_name = EXCLUDED.zone_name,
     center_geom = EXCLUDED.center_geom,
@@ -384,12 +414,12 @@ BEGIN
 END;
 $$;
 
-
 CREATE OR REPLACE FUNCTION public.rased_get_geofences()
 RETURNS JSONB
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
+SET search_path = public
 AS $$
   SELECT COALESCE(
     jsonb_agg(
@@ -413,3 +443,21 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    BEGIN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.targets;
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END;
+    BEGIN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.location_logs;
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END;
+    BEGIN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.geofence_alerts;
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END;
+  END IF;
+END $$;
