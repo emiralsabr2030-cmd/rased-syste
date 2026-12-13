@@ -1,1 +1,69 @@
+name: Build Android APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Rased Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate mobile directory
+        id: paths
+        run: |
+          if [ -f "mobile/package.json" ]; then
+            echo "mobile_dir=mobile" >> "$GITHUB_OUTPUT"
+          elif [ -f "rased-syste-main/mobile/package.json" ]; then
+            echo "mobile_dir=rased-syste-main/mobile" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Could not find mobile/package.json"
+            exit 1
+          fi
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}
+        run: npm install --legacy-peer-deps
+
+      - name: Prebuild Android native project
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}
+        run: npx expo prebuild --platform android --non-interactive --no-install
+
+      - name: Grant execute permission to gradlew
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}/android
+        run: chmod +x gradlew
+
+      - name: Build Release APK
+        working-directory: ${{ steps.paths.outputs.mobile_dir }}/android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rased-smart-calculator-apk
+          path: ${{ steps.paths.outputs.mobile_dir }}/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
