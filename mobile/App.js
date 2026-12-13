@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { captureHighPrecisionPoint, isNetworkAvailable, syncPendingToSupabase } from './rasedTrackerService';
-import { startContinuousTracking, stopContinuousTracking } from './rasedBackgroundService';
+import { setActiveBackgroundUnit, startContinuousTracking, stopContinuousTracking } from './rasedBackgroundService';
+import { getTargetFullRoute } from './rasedRouteService';
 import { getQueueStats, initTargetDb } from './rasedDb';
 
 const SECRET_UNLOCK_CODE = '106831';
@@ -26,6 +27,7 @@ export default function App() {
   const [online, setOnline] = useState(true);
   const [lastFix, setLastFix] = useState(null);
   const [stats, setStats] = useState({ pending: 0, synced: 0, total: 0 });
+  const [routeSummary, setRouteSummary] = useState({ points_count: 0, total_distance_meters: 0, source: 'SQLite المحلي' });
   const [statusMsg, setStatusMsg] = useState('جاهز للتشغيل الميداني عالي الدقة');
 
   useEffect(() => {
@@ -35,10 +37,16 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    setActiveBackgroundUnit({ targetCode, targetName, category: 'ميداني' });
+    getTargetFullRoute(targetCode).then(setRouteSummary).catch(() => {});
+  }, [targetCode, targetName]);
+
   async function refreshState() {
     const net = await isNetworkAvailable();
     setOnline(net);
     setStats(getQueueStats());
+    try { const rt = await getTargetFullRoute(targetCode); setRouteSummary(rt); } catch {}
     if (net) {
       try {
         await syncPendingToSupabase();
@@ -163,6 +171,7 @@ export default function App() {
       const res = await captureHighPrecisionPoint({ targetCode, targetName });
       setLastFix(res.saved);
       setStats(getQueueStats());
+      try { const rt = await getTargetFullRoute(targetCode); setRouteSummary(rt); } catch {}
       setStatusMsg(res.online ? `تم الالتقاط والمزامنة (${res.syncStatus.synced} نقطة)` : 'تم الحفظ محلياً بدون إنترنت');
     } catch (e) {
       setStatusMsg(e.message || 'خطأ في التقاط الموقع');

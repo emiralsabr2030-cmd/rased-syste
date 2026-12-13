@@ -22,12 +22,14 @@ export function initTargetDb() {
       is_offline_captured INTEGER NOT NULL DEFAULT 0,
       synced INTEGER NOT NULL DEFAULT 0
     );
+    CREATE INDEX IF NOT EXISTS idx_gps_queue_target_time
+      ON gps_queue (target_code, captured_at ASC);
   `);
 }
 
 export function saveGpsEventLocally(ev) {
   initTargetDb();
-  const eventId = `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+  const eventId = ev.eventId || `${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
   db.runSync(
     `INSERT OR IGNORE INTO gps_queue (
       event_id, target_code, target_name, category,
@@ -57,6 +59,14 @@ export function saveGpsEventLocally(ev) {
 export function getPendingGpsEvents() {
   initTargetDb();
   return db.getAllSync('SELECT * FROM gps_queue WHERE synced = 0 ORDER BY captured_at ASC LIMIT 100');
+}
+
+export function getOrderedTargetRouteEvents(targetCode) {
+  initTargetDb();
+  return db.getAllSync(
+    'SELECT * FROM gps_queue WHERE target_code = ? ORDER BY captured_at ASC, id ASC LIMIT 500',
+    [targetCode]
+  );
 }
 
 export function getQueueStats() {
