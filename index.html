@@ -867,14 +867,18 @@
       if (gate) gate.classList.toggle('hidden', authed && !locked);
       if (shell) shell.classList.toggle('hidden', !(authed && !locked));
       if (authed && !locked) {
-        const cfg = getSbConfig();
-        document.getElementById('sbUrl').value = cfg.url;
-        document.getElementById('sbKey').value = cfg.key;
-        hydrateTargetSelector();
-        initMapIfNeeded();
-        if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 120);
-        renderAudit();
-        syncAllNow().finally(() => refreshAll());
+        try {
+          const cfg = getSbConfig();
+          document.getElementById('sbUrl').value = cfg.url;
+          document.getElementById('sbKey').value = cfg.key;
+          hydrateTargetSelector();
+          initMapIfNeeded();
+          if (mapInstance) setTimeout(() => { try { mapInstance.invalidateSize(); } catch {} }, 150);
+          renderAudit();
+        } catch (err) {
+          console.error('Auth init warning:', err);
+        }
+        syncAllNow().catch(() => {}).finally(() => { refreshAll().catch(() => {}); });
       }
     }
 
@@ -1287,8 +1291,8 @@
         i + 1, t.target_code, w.latitude, w.longitude, w.accuracy ?? 5, w.speed ?? 0,
         `"${(w.geofence_alert || w.zone || '').replace(/"/g, '""')}"`, w.captured_at
       ].join(','));
-      const blob = new Blob(['﻿' + [header.join(','), ...rows].join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['﻿' + [header.join('\n')],'), ...rows].join('\n')]
+
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `rased-${t.target_code}-${Date.now()}.csv`;
