@@ -5,6 +5,12 @@
     "version": "3.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0b3d91"
+    },
     "android": {
       "package": "com.aljarrah.smartcalculator",
       "versionCode": 32,
@@ -37,7 +43,8 @@
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }
