@@ -2,11 +2,12 @@
   "expo": {
     "name": "الآلة الحاسبة",
     "slug": "smart-calculator-app",
-    "version": "3.1.0",
+    "version": "3.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.aljarrah.smartcalculator",
+      "versionCode": 32,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b3d91"
@@ -24,7 +25,9 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "تفعيل خدمات الموقع لتحسين دقة التوقيت والمنطقة الزمنية.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "الحفاظ على تحديث بيانات المنطقة الزمنية والتقويم في الخلفية.",
-        "UIBackgroundModes": ["location"]
+        "UIBackgroundModes": [
+          "location"
+        ]
       }
     },
     "plugins": [
