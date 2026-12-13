@@ -212,7 +212,6 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--gold); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     button {
       margin-top: 8px;
@@ -452,16 +451,16 @@
     </header>
 
     <main class="cmd-grid">
-      <!-- Left Column: Supabase, Target Registration/Dispatch & Geofencing -->
+      <!-- Left Column -->
       <div class="left-col">
         <section class="box">
           <div class="box-header">
             <h2 class="box-title">قناة الربط السحابي (SUPABASE)</h2>
             <span class="chip gold" style="padding:2px 7px;font-size:10px;">مدمج</span>
           </div>
-          <label>Supabase Project URL</label>
+          <label for="sbUrl">Supabase Project URL</label>
           <input id="sbUrl" type="text" class="mono" />
-          <label>Supabase Publishable Key</label>
+          <label for="sbKey">Supabase Publishable Key</label>
           <input id="sbKey" type="password" class="mono" />
           <div class="grid-2">
             <button class="btn-gold" onclick="saveSbConfig()">حفظ ومزامنة</button>
@@ -475,7 +474,7 @@
             <button class="btn-dark btn-sm" onclick="useBrowserGps()">GPS المتصفح</button>
           </div>
 
-          <label>اختيار هدف مسجّل</label>
+          <label for="targetSelector">اختيار هدف مسجّل</label>
           <select id="targetSelector" onchange="onTargetChange()">
             <option value="TGT-01|وحدة الرصد الميداني - 01|ميداني">TGT-01 — وحدة الرصد الميداني - 01</option>
             <option value="TGT-02|مركبة متابعة - 02|مركبة">TGT-02 — مركبة متابعة - 02</option>
@@ -484,11 +483,11 @@
 
           <div class="grid-2">
             <div>
-              <label>إضافة رمز هدف جديد</label>
+              <label for="newTargetCode">إضافة رمز هدف جديد</label>
               <input id="newTargetCode" type="text" class="mono" placeholder="TGT-04" />
             </div>
             <div>
-              <label>اسم الهدف الجديد</label>
+              <label for="newTargetName">اسم الهدف الجديد</label>
               <input id="newTargetName" type="text" placeholder="وحدة خاصة 04" />
             </div>
           </div>
@@ -496,22 +495,22 @@
 
           <div class="grid-2">
             <div>
-              <label>خط العرض (Latitude)</label>
+              <label for="inpLat">خط العرض (Latitude)</label>
               <input id="inpLat" type="number" step="0.000001" class="mono" value="13.968500" />
             </div>
             <div>
-              <label>خط الطول (Longitude)</label>
+              <label for="inpLon">خط الطول (Longitude)</label>
               <input id="inpLon" type="number" step="0.000001" class="mono" value="44.185000" />
             </div>
           </div>
 
           <div class="grid-2">
             <div>
-              <label>دقة الرصد (± متر)</label>
+              <label for="inpAcc">دقة الرصد (± متر)</label>
               <input id="inpAcc" type="number" step="0.5" class="mono" value="4.0" />
             </div>
             <div>
-              <label>السرعة (كم/س)</label>
+              <label for="inpSpeed">السرعة (كم/س)</label>
               <input id="inpSpeed" type="number" step="0.5" class="mono" value="32" />
             </div>
           </div>
@@ -529,23 +528,23 @@
           </div>
           <div class="grid-2">
             <div>
-              <label>رمز النطاق</label>
+              <label for="zCode">رمز النطاق</label>
               <input id="zCode" type="text" class="mono" value="ZONE-NORTH-02" />
             </div>
             <div>
-              <label>نصف القطر (متر)</label>
+              <label for="zRadius">نصف القطر (متر)</label>
               <input id="zRadius" type="number" min="50" step="50" class="mono" value="1500" />
             </div>
           </div>
-          <label>اسم النطاق العملياتي</label>
+          <label for="zName">اسم النطاق العملياتي</label>
           <input id="zName" type="text" value="نطاق شمال المدينة" />
           <div class="grid-2">
             <div>
-              <label>خط العرض</label>
+              <label for="zLat">خط العرض</label>
               <input id="zLat" type="number" step="0.000001" class="mono" value="13.978000" />
             </div>
             <div>
-              <label>خط الطول</label>
+              <label for="zLon">خط الطول</label>
               <input id="zLon" type="number" step="0.000001" class="mono" value="44.190000" />
             </div>
           </div>
@@ -554,7 +553,7 @@
         </section>
       </div>
 
-      <!-- Center Column: KPIs, Telemetry, Multi-Layer Map, Route Replay & Logs -->
+      <!-- Center Column -->
       <div>
         <section class="box">
           <div class="kpi-grid">
@@ -566,297 +565,311 @@
             <div class="kpi">
               <div id="kpiPoints" class="kpi-val mono">0</div>
               <div class="kpi-sub">نقطة GPS</div>
-              <div class="kpi-lbl">إجمالي النقاط</div>
+              <div class="kpi-lbl">عدد النقاط</div>
             </div>
             <div class="kpi">
-              <div id="kpiAlerts" class="kpi-val crimson mono">0</div>
-              <div id="kpiAlertsSub" class="kpi-sub">دخول / خروج</div>
-              <div class="kpi-lbl">تنبيهات النطاقات</div>
-            </div>
-            <div class="kpi">
-              <div id="kpiPending" class="kpi-val amber mono">0</div>
-              <div class="kpi-sub">طابور محلي</div>
-              <div class="kpi-lbl">بانتظار المزامنة</div>
+              <div id="kpiSpeed" class="kpi-val emerald mono">0.0</div>
+              <div id="kpiMaxSpeed" class="kpi-sub mono">القصوى: 0.0 كم/س</div>
+              <div class="kpi-lbl">السرعة (كم/س)</div>
             </div>
             <div class="kpi">
               <div id="kpiSynced" class="kpi-val emerald mono">0</div>
-              <div class="kpi-sub">Supabase</div>
-              <div class="kpi-lbl">مزامن سحابياً</div>
+              <div id="kpiPending" class="kpi-sub mono">معلق: 0</div>
+              <div class="kpi-lbl">المزامنة</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiAlerts" class="kpi-val amber mono">0</div>
+              <div id="kpiGeofenceState" class="kpi-sub">خارج النطاقات</div>
+              <div class="kpi-lbl">تنبيهات النطاق</div>
             </div>
           </div>
 
           <div class="telemetry-strip">
             <div class="tel-item">
               <strong>الهدف النشط</strong>
-              <span id="telTarget">TGT-01</span>
+              <span id="telTarget" class="mono">TGT-01</span>
             </div>
             <div class="tel-item">
-              <strong>دقة الموقع والسرعة</strong>
-              <span id="telPrecision" class="mono">±4.0m | 32.0 km/h</span>
+              <strong>الإحداثيات الحالية</strong>
+              <span id="telCoords" class="mono">--.--, --.--</span>
             </div>
             <div class="tel-item">
-              <strong>حالة النطاق</strong>
-              <span id="telZone">غير محدد</span>
+              <strong>الدقة / الاتجاه</strong>
+              <span id="telAccHeading" class="mono">±4.0m | ---°</span>
             </div>
             <div class="tel-item">
-              <strong>آخر ظهور</strong>
-              <span id="telLastSeen" class="mono">—</span>
+              <strong>البطارية / الحالة</strong>
+              <span id="telBattery" class="mono">--% | --</span>
             </div>
           </div>
 
-          <!-- Multi-Layer Tactical Map Switcher -->
           <div class="map-toolbar">
             <div class="layer-pills">
-              <button id="layerDarkBtn" class="pill-btn active" onclick="switchMapLayer('dark')">خريطة تكتيكية داكنة</button>
-              <button id="layerSatBtn" class="pill-btn" onclick="switchMapLayer('sat')">صور الأقمار الصناعية</button>
-              <button id="layerStreetBtn" class="pill-btn" onclick="switchMapLayer('street')">خريطة الطرق والمعالم</button>
+              <button id="layerDarkBtn" type="button" class="pill-btn active" onclick="setMapLayer('dark')">خريطة داكنة</button>
+              <button id="layerSatBtn" type="button" class="pill-btn" onclick="setMapLayer('satellite')">قمر صناعي</button>
+              <button id="layerStreetBtn" type="button" class="pill-btn" onclick="setMapLayer('street')">شوارع</button>
+              <button id="autoFollowBtn" type="button" class="pill-btn active" onclick="toggleAutoFollow()">تتبع تلقائي</button>
             </div>
-            <span class="mono" style="font-size:11px;color:var(--gold);">MULTI-LAYER GIS</span>
+            <button type="button" class="btn-dark btn-sm" onclick="focusActiveTarget()">تمركز على الهدف</button>
           </div>
 
           <div class="map-shell">
             <div id="leafletMap"></div>
             <div class="map-overlay-bar">
-              <span id="mapWindowInfo">الفترة الزمنية: لا توجد نقاط مسجلة</span>
-              <span id="mapEngineTag" class="mono" style="color:var(--gold)">ENGINE: LEAFLET + POSTGIS</span>
+              <span id="mapStatusTxt">جاهز لعرض الإحداثيات والنطاقات الجغرافية</span>
+              <span id="mapLastUpdate" class="mono">--:--:--</span>
             </div>
           </div>
 
-          <!-- Route Replay Scrubber -->
           <div class="replay-bar">
-            <strong style="color:var(--gold);white-space:nowrap;">إعادة عرض المسار:</strong>
-            <input id="replaySlider" type="range" min="0" max="0" value="0" oninput="onReplaySlide(this.value)" />
-            <span id="replayLabel" class="mono" style="white-space:nowrap;">الكل</span>
+            <button id="replayPlayBtn" type="button" class="btn-gold btn-sm" onclick="toggleReplay()">تشغيل المسار</button>
+            <input id="replaySlider" type="range" min="0" max="0" value="0" oninput="onReplaySlider(this.value)" />
+            <span id="replayCounter" class="mono">0 / 0</span>
           </div>
+        </section>
 
+        <section class="box">
           <div class="box-header">
-            <h2 class="box-title">سجل إحداثيات المسار للهدف المحدد</h2>
-            <span id="logCountBadge" class="chip mono">0 PTS</span>
+            <h2 class="box-title">سجل نقاط المسار وحالة المزامنة</h2>
+            <span id="logCountBadge" class="chip gold" style="padding:2px 7px;font-size:10px;">0 سجل</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>الإحداثيات (LAT, LON)</th>
-                  <th>الدقة / السرعة</th>
-                  <th>حالة النطاق</th>
                   <th>الوقت</th>
-                  <th>المزامنة</th>
+                  <th>الهدف</th>
+                  <th>الإحداثيات</th>
+                  <th>السرعة</th>
+                  <th>الدقة</th>
+                  <th>النطاق</th>
+                  <th>الحالة</th>
                 </tr>
               </thead>
-              <tbody id="logsTbody"></tbody>
+              <tbody id="logsTbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">لا توجد نقاط مسجلة بعد</td></tr>
+              </tbody>
             </table>
           </div>
         </section>
       </div>
 
-      <!-- Right Column: Live Units Roster, Geofence Alerts & Security Audit -->
+      <!-- Right Column -->
       <div class="right-col">
         <section class="box">
           <div class="box-header">
-            <h2 class="box-title">قائمة الأهداف والوحدات الحية</h2>
-            <button class="btn-dark btn-sm" onclick="refreshAll()">تحديث</button>
+            <h2 class="box-title">الوحدات والأهداف المسجلة</h2>
+            <span id="targetsCountBadge" class="chip gold" style="padding:2px 7px;font-size:10px;">3 أهداف</span>
           </div>
-          <div id="targetsRoster"></div>
+          <div id="targetsList"></div>
         </section>
 
         <section class="box">
           <div class="box-header">
-            <h2 class="box-title">تنبيهات النطاقات (GEOFENCE ALERTS)</h2>
+            <h2 class="box-title">تنبيهات الدخول والخروج (GEOFENCE ALERTS)</h2>
+            <button type="button" class="btn-dark btn-sm" onclick="clearAlerts()">مسح</button>
           </div>
-          <div class="table-wrap" style="max-height:210px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>الحدث</th>
-                  <th>الهدف</th>
-                  <th>النطاق</th>
-                  <th>المسافة</th>
-                  <th>الوقت</th>
-                </tr>
-              </thead>
-              <tbody id="alertsTbody"></tbody>
-            </table>
-          </div>
+          <div id="alertsList" class="table-wrap"></div>
         </section>
 
         <section class="box">
           <div class="box-header">
-            <h2 class="box-title">سجل التدقيق الأمني (AUDIT LOG)</h2>
+            <h2 class="box-title">سجل التدقيق والعمليات</h2>
           </div>
-          <div id="auditList" style="max-height:185px;overflow-y:auto;"></div>
+          <div id="auditList" class="table-wrap"></div>
         </section>
       </div>
     </main>
   </div>
 
   <script>
-    const AUTH_USER = 'ameer';
-    const AUTH_PASS = '106831';
-    const SESSION_KEY = 'rased_v3_session';
-    const LOCK_KEY = 'rased_v3_locked';
-    const memStore = new Map();
-
-    function setSessionFlag(key, val) {
-      memStore.set(key, String(val));
-      try { sessionStorage.setItem(key, String(val)); } catch {}
-    }
-    function getSessionFlag(key) {
-      try {
-        const v = sessionStorage.getItem(key);
-        if (v !== null) return v;
-      } catch {}
-      return memStore.get(key) || null;
-    }
-    function clearSessionFlag(key) {
-      memStore.delete(key);
-      try { sessionStorage.removeItem(key); } catch {}
-    }
-
     const DEFAULT_SB_URL = 'https://ynlgjfkydubavhmokllq.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable__QgihIo6T39FDXhKS0pKCg_q0UUWpPU';
 
-    const LS_SB = 'rased_v3_sb_cfg';
-    const LS_RECORDS = 'rased_v3_records';
-    const LS_ZONES = 'rased_v3_zones';
-    const LS_ALERTS = 'rased_v3_alerts';
-    const LS_AUDIT = 'rased_v3_audit';
-    const LS_CUSTOM_TARGETS = 'rased_v3_custom_targets';
+    const AUTH_USER = 'ameer';
+    const AUTH_PASS = '106831';
 
-    const DEFAULT_ZONES = [
-      { zone_code: 'ZONE-MAIN-IBB', zone_name: 'نطاق الرصد الرئيسي - إب', lat: 13.9667, lon: 44.1833, radius_meters: 3000, is_active: true }
-    ];
+    const SESSION_KEY = 'rased_v3_auth_session';
+    const LOCK_KEY = 'rased_v3_screen_locked';
+    const CFG_KEY = 'rased_v3_sb_cfg';
+    const STATE_KEY = 'rased_v3_local_state';
 
-    let simOffline = false;
-    let soundAlertEnabled = true;
-    let lastKnownAlertCount = -1;
-    let currentWaypoints = [];
-    let currentZones = [];
+    function getSessionFlag(key) {
+      try {
+        if (window.name && window.name.includes(key + '=1')) return '1';
+      } catch {}
+      try {
+        return sessionStorage.getItem(key) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function setSessionFlag(key, val) {
+      try {
+        if (val === '1') sessionStorage.setItem(key, '1');
+        else sessionStorage.removeItem(key);
+      } catch {}
+      try {
+        const parts = (window.name || '').split(';').filter(Boolean).filter((p) => !p.startsWith(key + '='));
+        if (val === '1') parts.push(key + '=1');
+        window.name = parts.join(';');
+      } catch {}
+    }
+
+    let state = {
+      activeTarget: 'TGT-01',
+      offlineSim: false,
+      soundEnabled: true,
+      autoFollow: true,
+      mapLayer: 'dark',
+      targets: [
+        { code: 'TGT-01', name: 'وحدة الرصد الميداني - 01', category: 'ميداني', status: 'ACTIVE' },
+        { code: 'TGT-02', name: 'مركبة متابعة - 02', category: 'مركبة', status: 'ACTIVE' },
+        { code: 'TGT-03', name: 'نقطة تحقق - 03', category: 'نقطة', status: 'ACTIVE' },
+      ],
+      zones: [
+        {
+          zone_code: 'ZONE-MAIN-IBB',
+          zone_name: 'نطاق الرصد الرئيسي - إب',
+          lat: 13.9667,
+          lon: 44.1833,
+          radius_meters: 3000,
+          is_active: true,
+        },
+        {
+          zone_code: 'ZONE-NORTH-02',
+          zone_name: 'نطاق شمال المدينة',
+          lat: 13.978,
+          lon: 44.19,
+          radius_meters: 1500,
+          is_active: true,
+        },
+      ],
+      logs: [],
+      alerts: [],
+      audit: [],
+      zoneStates: {},
+    };
 
     let mapInstance = null;
-    let tileLayers = {};
-    let activeTileLayer = null;
-    let routeLayer = null;
-    let markersLayer = null;
-    let zonesLayer = null;
+    let baseTileLayer = null;
+    let routePolyline = null;
+    let replayPolyline = null;
+    let targetMarker = null;
+    let replayMarker = null;
+    let zoneLayers = [];
+    let replayTimer = null;
+    let replayIndex = 0;
 
-    function loadJson(k, fb) {
+    function loadLocalState() {
       try {
-        const raw = localStorage.getItem(k);
-        if (raw !== null) return JSON.parse(raw) ?? fb;
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            targets: Array.isArray(parsed.targets) && parsed.targets.length ? parsed.targets : state.targets,
+            zones: Array.isArray(parsed.zones) && parsed.zones.length ? parsed.zones : state.zones,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
+            audit: Array.isArray(parsed.audit) ? parsed.audit : [],
+            zoneStates: parsed.zoneStates && typeof parsed.zoneStates === 'object' ? parsed.zoneStates : {},
+          };
+        }
       } catch {}
-      return memStore.has(k) ? memStore.get(k) : fb;
-    }
-    function saveJson(k, v) {
-      memStore.set(k, v);
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
     }
 
-    function playAcousticAlert() {
-      if (!soundAlertEnabled) return;
+    function saveLocalState() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getSbConfig() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        if (raw) {
+          const c = JSON.parse(raw);
+          return {
+            url: (c.url || DEFAULT_SB_URL).trim(),
+            key: (c.key || DEFAULT_SB_KEY).trim(),
+          };
+        }
+      } catch {}
+      return { url: DEFAULT_SB_URL, key: DEFAULT_SB_KEY };
+    }
+
+    function saveSbConfig() {
+      const urlEl = document.getElementById('sbUrl');
+      const keyEl = document.getElementById('sbKey');
+      const url = (urlEl?.value || DEFAULT_SB_URL).trim();
+      const key = (keyEl?.value || DEFAULT_SB_KEY).trim();
+      try {
+        localStorage.setItem(CFG_KEY, JSON.stringify({ url, key }));
+      } catch {}
+      addAudit('تم تحديث إعدادات الربط السحابي Supabase');
+      syncAllNow();
+    }
+
+    function addAudit(msg) {
+      const now = new Date().toLocaleTimeString('ar-EG');
+      state.audit.unshift({ time: now, msg });
+      if (state.audit.length > 60) state.audit.length = 60;
+      saveLocalState();
+      renderAudit();
+    }
+
+    function playAlertTone() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.35);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.42);
+        osc.stop(ctx.currentTime + 0.18);
       } catch {}
     }
 
     function toggleSoundAlert() {
-      soundAlertEnabled = !soundAlertEnabled;
-      document.getElementById('soundToggleBtn').textContent = `التنبيه الصوتي: ${soundAlertEnabled ? 'مفعّل' : 'صامت'}`;
-      pushAudit(soundAlertEnabled ? 'تفعيل التنبيه الصوتي للنطاقات' : 'كتم التنبيه الصوتي');
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = `التنبيه الصوتي: ${state.soundEnabled ? 'مفعّل' : 'موقوف'}`;
+      saveLocalState();
     }
 
-    function pushAudit(action) {
-      const list = loadJson(LS_AUDIT, []);
-      list.unshift({ time: new Date().toLocaleTimeString('ar-YE'), action });
-      saveJson(LS_AUDIT, list.slice(0, 50));
-      renderAudit();
-    }
-
-    function renderAudit() {
-      const list = loadJson(LS_AUDIT, []);
-      const el = document.getElementById('auditList');
-      if (!el) return;
-      el.innerHTML = list.map(a => `<div class="audit-item"><span>${a.action}</span><span class="mono">${a.time}</span></div>`).join('') || '<div class="audit-item">لا توجد أحداث مسجلة</div>';
-    }
-
-    function getSbConfig() {
-      const saved = loadJson(LS_SB, {});
-      return {
-        url: (saved.url || DEFAULT_SB_URL).trim().replace(/\/+$/, ''),
-        key: (saved.key || DEFAULT_SB_KEY).trim(),
-      };
-    }
-
-    function saveSbConfig() {
-      const url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '') || DEFAULT_SB_URL;
-      const key = document.getElementById('sbKey').value.trim() || DEFAULT_SB_KEY;
-      saveJson(LS_SB, { url, key });
-      pushAudit('تحديث إعدادات قناة Supabase');
-      syncAllNow();
-    }
-
-    function isOnline() { return navigator.onLine && !simOffline; }
-
-    function updateStatusChips() {
-      const netEl = document.getElementById('netChip');
-      if (!netEl) return;
-      if (isOnline()) {
-        netEl.textContent = 'متصل (ONLINE)';
-        netEl.className = 'chip online';
+    function handleLogin(ev) {
+      if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+      const u = (document.getElementById('loginUser')?.value || '').trim();
+      const p = (document.getElementById('loginPass')?.value || '').trim();
+      const errEl = document.getElementById('gateError');
+      if (u === AUTH_USER && p === AUTH_PASS) {
+        if (errEl) errEl.classList.add('hidden');
+        setSessionFlag(SESSION_KEY, '1');
+        setSessionFlag(LOCK_KEY, '0');
+        checkAuth();
       } else {
-        netEl.textContent = 'بدون إنترنت (OFFLINE)';
-        netEl.className = 'chip offline';
+        if (errEl) errEl.classList.remove('hidden');
       }
     }
 
-    function toggleOfflineSim() {
-      simOffline = !simOffline;
-      updateStatusChips();
-      pushAudit(simOffline ? 'تفعيل وضع المحاكاة بدون إنترنت (OFFLINE)' : 'استعادة الاتصال بالشبكة (ONLINE)');
-      if (isOnline()) syncAllNow();
-      refreshAll();
+    function lockSession() {
+      setSessionFlag(LOCK_KEY, '1');
+      checkAuth();
     }
 
-    function hydrateTargetSelector() {
-      const sel = document.getElementById('targetSelector');
-      const custom = loadJson(LS_CUSTOM_TARGETS, []);
-      custom.forEach(c => {
-        const val = `${c.code}|${c.name}|ميداني`;
-        if (!Array.from(sel.options).some(o => o.value === val)) {
-          const opt = document.createElement('option');
-          opt.value = val;
-          opt.textContent = `${c.code} — ${c.name}`;
-          sel.appendChild(opt);
-        }
-      });
-    }
-
-    function registerNewTarget() {
-      const code = document.getElementById('newTargetCode').value.trim().toUpperCase();
-      const name = document.getElementById('newTargetName').value.trim() || `وحدة رصد ${code}`;
-      if (!code) return;
-      const custom = loadJson(LS_CUSTOM_TARGETS, []);
-      if (!custom.some(x => x.code === code)) {
-        custom.push({ code, name });
-        saveJson(LS_CUSTOM_TARGETS, custom);
-      }
-      hydrateTargetSelector();
-      selectRosterTarget(code);
-      document.getElementById('newTargetCode').value = '';
-      document.getElementById('newTargetName').value = '';
-      pushAudit(`إضافة هدف جديد إلى المنظومة: ${code}`);
+    function logoutSession() {
+      setSessionFlag(SESSION_KEY, '0');
+      setSessionFlag(LOCK_KEY, '0');
+      checkAuth();
     }
 
     function checkAuth() {
@@ -869,591 +882,745 @@
       if (authed && !locked) {
         try {
           const cfg = getSbConfig();
-          document.getElementById('sbUrl').value = cfg.url;
-          document.getElementById('sbKey').value = cfg.key;
+          const urlInput = document.getElementById('sbUrl');
+          const keyInput = document.getElementById('sbKey');
+          if (urlInput) urlInput.value = cfg.url;
+          if (keyInput) keyInput.value = cfg.key;
           hydrateTargetSelector();
           initMapIfNeeded();
-          if (mapInstance) setTimeout(() => { try { mapInstance.invalidateSize(); } catch {} }, 150);
+          if (mapInstance) {
+            setTimeout(() => {
+              try { mapInstance.invalidateSize(); } catch {}
+            }, 150);
+          }
           renderAudit();
         } catch (err) {
           console.error('Auth init warning:', err);
         }
-        syncAllNow().catch(() => {}).finally(() => { refreshAll().catch(() => {}); });
+        syncAllNow().catch(() => {}).finally(() => {
+          refreshAll().catch(() => {});
+        });
       }
     }
 
-    function handleLogin(e) {
-      if (e && typeof e.preventDefault === 'function') e.preventDefault();
-      const uEl = document.getElementById('loginUser');
-      const pEl = document.getElementById('loginPass');
-      const errEl = document.getElementById('gateError');
-      const u = (uEl ? uEl.value : '').trim().toLowerCase();
-      const p = (pEl ? pEl.value : '').trim();
-      if (u === AUTH_USER && p === AUTH_PASS) {
-        setSessionFlag(SESSION_KEY, '1');
-        clearSessionFlag(LOCK_KEY);
-        if (errEl) errEl.classList.add('hidden');
-        pushAudit('تسجيل دخول ناجح للمشغّل ameer');
-        checkAuth();
-      } else if (errEl) {
-        errEl.textContent = 'بيانات الدخول غير صحيحة (المشغّل: ameer | الرمز: 106831).';
-        errEl.classList.remove('hidden');
-      }
-      return false;
-    }
-
-    function lockSession() {
-      setSessionFlag(LOCK_KEY, '1');
-      pushAudit('قفل شاشة مركز القيادة');
-      checkAuth();
-    }
-
-    function logoutSession() {
-      clearSessionFlag(SESSION_KEY);
-      clearSessionFlag(LOCK_KEY);
-      const pEl = document.getElementById('loginPass');
-      if (pEl) pEl.value = '';
-      checkAuth();
-    }
-
-    async function callRpc(fn, payload) {
-      const cfg = getSbConfig();
-      const res = await fetch(`${cfg.url}/rest/v1/rpc/${fn}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error(`RPC ${fn} ${res.status}`);
-      return res.json();
-    }
-
-    async function queryTable(path) {
-      const cfg = getSbConfig();
-      const res = await fetch(`${cfg.url}/rest/v1/${path}`, {
-        headers: {
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`,
-        },
-      });
-      if (!res.ok) throw new Error(`GET ${path} ${res.status}`);
-      return res.json();
-    }
-
-    function haversine(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function selectedTarget() {
-      const [target_code, target_name, category] = document.getElementById('targetSelector').value.split('|');
-      return { target_code, target_name, category };
+    function hydrateTargetSelector() {
+      const sel = document.getElementById('targetSelector');
+      if (!sel) return;
+      sel.innerHTML = state.targets
+        .map((t) => {
+          const val = `${t.code}|${t.name}|${t.category || 'ميداني'}`;
+          const selected = t.code === state.activeTarget ? 'selected' : '';
+          return `<option value="${escapeHtml(val)}" ${selected}>${escapeHtml(t.code)} — ${escapeHtml(t.name)}</option>`;
+        })
+        .join('');
     }
 
     function onTargetChange() {
-      pushAudit(`تبديل الهدف النشط إلى ${selectedTarget().target_code}`);
+      const sel = document.getElementById('targetSelector');
+      if (!sel) return;
+      const [code] = (sel.value || 'TGT-01').split('|');
+      state.activeTarget = (code || 'TGT-01').trim().toUpperCase();
+      stopReplay();
+      replayIndex = 0;
+      saveLocalState();
       refreshAll();
     }
 
-    function useBrowserGps() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          document.getElementById('inpLat').value = pos.coords.latitude.toFixed(6);
-          document.getElementById('inpLon').value = pos.coords.longitude.toFixed(6);
-          if (pos.coords.accuracy) document.getElementById('inpAcc').value = pos.coords.accuracy.toFixed(1);
-          if (pos.coords.speed) document.getElementById('inpSpeed').value = (pos.coords.speed * 3.6).toFixed(1);
-          pushAudit('التقاط إحداثيات GPS حية من الجهاز');
-        },
-        () => pushAudit('تعذر الحصول على GPS المتصفح'),
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+    function registerNewTarget() {
+      const code = (document.getElementById('newTargetCode')?.value || '').trim().toUpperCase();
+      const name = (document.getElementById('newTargetName')?.value || '').trim();
+      if (!code) return;
+      const existing = state.targets.find((t) => t.code === code);
+      if (!existing) {
+        state.targets.push({
+          code,
+          name: name || `وحدة رصد ${code}`,
+          category: 'ميداني',
+          status: 'ACTIVE',
+        });
+      } else if (name) {
+        existing.name = name;
+      }
+      state.activeTarget = code;
+      document.getElementById('newTargetCode').value = '';
+      document.getElementById('newTargetName').value = '';
+      saveLocalState();
+      hydrateTargetSelector();
+      addAudit(`تم تسجيل/تحديد الهدف ${code}`);
+      refreshAll();
     }
 
-    function evalTransitions(targetCode, lat, lon, capturedAt, zones) {
-      const recs = loadJson(LS_RECORDS, [])
-        .filter(r => r.target_code === targetCode)
-        .sort((a, b) => new Date(a.captured_at) - new Date(b.captured_at));
-      const prev = recs[recs.length - 1];
-      const alerts = loadJson(LS_ALERTS, []);
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function evaluateGeofencesForPoint(ev) {
       let summary = 'خارج النطاقات';
-
-      zones.filter(z => z.is_active !== false).forEach((z, idx) => {
-        const dist = Math.round(haversine(lat, lon, Number(z.lat), Number(z.lon)));
+      let first = true;
+      for (const z of state.zones) {
+        if (z.is_active === false) continue;
+        const dist = Math.round(haversineMeters(ev.latitude, ev.longitude, Number(z.lat), Number(z.lon)));
         const inside = dist <= Number(z.radius_meters);
-        if (idx === 0) summary = inside ? `داخل ${z.zone_name} (${dist}م)` : `خارج ${z.zone_name} (${dist}م)`;
-
-        if (prev) {
-          const prevDist = Math.round(haversine(Number(prev.latitude), Number(prev.longitude), Number(z.lat), Number(z.lon)));
-          const prevInside = prevDist <= Number(z.radius_meters);
-          if (prevInside !== inside) {
-            alerts.unshift({
-              id: `${Date.now()}-${z.zone_code}-${Math.random().toString(16).slice(2, 6)}`,
-              transition_type: inside ? 'ZONE_ENTRY' : 'ZONE_EXIT',
-              target_code: targetCode,
-              zone_name: z.zone_name,
-              distance_meters: dist,
-              captured_at: capturedAt,
-            });
-          }
+        if (first) {
+          summary = inside ? `داخل ${z.zone_name} (${dist}م)` : `خارج ${z.zone_name} (${dist}م)`;
+          first = false;
         }
-      });
-
-      saveJson(LS_ALERTS, alerts.slice(0, 150));
+        const key = `${ev.target_code}__${z.zone_code}`;
+        const prevInside = state.zoneStates[key];
+        state.zoneStates[key] = inside;
+        if (typeof prevInside === 'boolean' && prevInside !== inside) {
+          const alertObj = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            target_code: ev.target_code,
+            zone_code: z.zone_code,
+            zone_name: z.zone_name,
+            transition_type: inside ? 'ZONE_ENTRY' : 'ZONE_EXIT',
+            message: inside
+              ? `دخول الهدف ${ev.target_code} إلى "${z.zone_name}" (${dist}م)`
+              : `خروج الهدف ${ev.target_code} من "${z.zone_name}" (${dist}م)`,
+            distance_meters: dist,
+            latitude: ev.latitude,
+            longitude: ev.longitude,
+            captured_at: ev.captured_at,
+          };
+          state.alerts.unshift(alertObj);
+          if (state.alerts.length > 100) state.alerts.length = 100;
+          playAlertTone();
+        }
+      }
       return summary;
     }
 
+    function createUuid() {
+      if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
     function dispatchPoint() {
-      const t = selectedTarget();
-      const lat = parseFloat(document.getElementById('inpLat').value);
-      const lon = parseFloat(document.getElementById('inpLon').value);
-      const acc = parseFloat(document.getElementById('inpAcc').value) || 4;
-      const spd = parseFloat(document.getElementById('inpSpeed').value) || 0;
-      if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+      const sel = document.getElementById('targetSelector');
+      const [selCode, selName, selCat] = (sel?.value || 'TGT-01|وحدة الرصد الميداني - 01|ميداني').split('|');
+      const targetCode = (selCode || state.activeTarget || 'TGT-01').trim().toUpperCase();
+      const targetName = (selName || `وحدة رصد ${targetCode}`).trim();
+      const category = (selCat || 'ميداني').trim();
 
-      const captured_at = new Date().toISOString();
-      const zones = loadJson(LS_ZONES, DEFAULT_ZONES);
-      const zoneSummary = evalTransitions(t.target_code, lat, lon, captured_at, zones);
+      const lat = Number(document.getElementById('inpLat')?.value);
+      const lon = Number(document.getElementById('inpLon')?.value);
+      const accuracy = Number(document.getElementById('inpAcc')?.value || 4);
+      const speed = Number(document.getElementById('inpSpeed')?.value || 0);
 
-      const recs = loadJson(LS_RECORDS, []);
-      recs.unshift({
-        event_id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        target_code: t.target_code,
-        target_name: t.target_name,
-        category: t.category,
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        alert('يرجى إدخال خط عرض وخط طول صحيحين.');
+        return;
+      }
+
+      const ev = {
+        event_id: createUuid(),
+        target_code: targetCode,
+        target_name: targetName,
+        category,
         latitude: lat,
         longitude: lon,
-        accuracy: acc,
-        speed: spd,
-        source_type: isOnline() ? 'GPS_HIGH_ACCURACY' : 'GPS_OFFLINE_BUFFER',
-        zone: zoneSummary,
-        captured_at,
-        is_offline_synced: !isOnline(),
-        sync_status: 'PENDING',
-      });
-      saveJson(LS_RECORDS, recs);
-      pushAudit(`تسجيل نقطة للهدف ${t.target_code} (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+        accuracy: Number.isFinite(accuracy) ? accuracy : 4,
+        speed: Number.isFinite(speed) ? speed : 0,
+        heading: 45,
+        altitude: 1420,
+        battery_level: 88,
+        is_charging: false,
+        source_type: state.offlineSim ? 'GPS_OFFLINE_SYNCED' : 'GPS_HIGH_ACCURACY',
+        captured_at: new Date().toISOString(),
+        is_offline_synced: Boolean(state.offlineSim),
+        synced: false,
+        geofence_alert: 'قيد التقييم',
+      };
+
+      ev.geofence_alert = evaluateGeofencesForPoint(ev);
+      state.activeTarget = targetCode;
+      state.logs.push(ev);
+      saveLocalState();
+      addAudit(`تسجيل نقطة لـ ${targetCode} (${lat.toFixed(5)}, ${lon.toFixed(5)})`);
       refreshAll();
-      if (isOnline()) syncAllNow();
+
+      if (!state.offlineSim) {
+        syncAllNow().catch(() => {});
+      }
     }
 
     function simulateStep() {
-      const curLat = parseFloat(document.getElementById('inpLat').value) || 13.9667;
-      const curLon = parseFloat(document.getElementById('inpLon').value) || 44.1833;
-      document.getElementById('inpLat').value = Math.max(13.94, Math.min(14.00, curLat + (Math.random() - 0.5) * 0.012)).toFixed(6);
-      document.getElementById('inpLon').value = Math.max(44.15, Math.min(44.22, curLon + (Math.random() - 0.5) * 0.012)).toFixed(6);
-      document.getElementById('inpSpeed').value = (15 + Math.random() * 45).toFixed(1);
+      const latEl = document.getElementById('inpLat');
+      const lonEl = document.getElementById('inpLon');
+      const curLat = Number(latEl?.value || 13.9685);
+      const curLon = Number(lonEl?.value || 44.185);
+      const nextLat = Number((curLat + (Math.random() - 0.35) * 0.0025).toFixed(6));
+      const nextLon = Number((curLon + (Math.random() - 0.35) * 0.0025).toFixed(6));
+      if (latEl) latEl.value = nextLat;
+      if (lonEl) lonEl.value = nextLon;
       dispatchPoint();
     }
 
-    async function syncAllNow() {
-      if (!isOnline()) return;
-      const chip = document.getElementById('syncChip');
-      const recs = loadJson(LS_RECORDS, []);
-      const pending = recs.filter(r => r.sync_status === 'PENDING');
-      if (!pending.length) {
-        if (chip) chip.textContent = 'متزامن بالكامل';
+    function toggleOfflineSim() {
+      state.offlineSim = !state.offlineSim;
+      const chip = document.getElementById('netChip');
+      if (chip) {
+        chip.textContent = state.offlineSim ? 'وضع أوفلاين (OFFLINE)' : 'متصل (ONLINE)';
+        chip.className = `chip ${state.offlineSim ? 'offline' : 'online'}`;
+      }
+      saveLocalState();
+      addAudit(state.offlineSim ? 'تفعيل وضع الأوفلاين المحلي' : 'إعادة وضع الاتصال السحابي');
+      if (!state.offlineSim) syncAllNow().catch(() => {});
+    }
+
+    function useBrowserGps() {
+      if (!navigator.geolocation) {
+        alert('المتصفح لا يدعم تحديد الموقع الجغرافي.');
         return;
       }
-      try {
-        if (chip) chip.textContent = 'جاري المزامنة...';
-        const res = await callRpc('rased_sync_events', { p_events: pending });
-        if (res && res.ok) {
-          saveJson(LS_RECORDS, recs.map(r => ({ ...r, sync_status: 'SYNCED' })));
-          if (chip) chip.textContent = `تمت مزامنة ${pending.length} نقطة`;
-          pushAudit(`مزامنة ${pending.length} سجل إلى Supabase PostGIS`);
-          refreshAll();
-        }
-      } catch {
-        if (chip) chip.textContent = 'بانتظار اتصال Supabase';
-      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const latEl = document.getElementById('inpLat');
+          const lonEl = document.getElementById('inpLon');
+          const accEl = document.getElementById('inpAcc');
+          if (latEl) latEl.value = Number(pos.coords.latitude).toFixed(6);
+          if (lonEl) lonEl.value = Number(pos.coords.longitude).toFixed(6);
+          if (accEl && pos.coords.accuracy) accEl.value = Number(pos.coords.accuracy).toFixed(1);
+          dispatchPoint();
+        },
+        (err) => {
+          alert(`تعذر الحصول على موقع المتصفح: ${err.message}`);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
 
-    async function loadZones() {
-      let zones = loadJson(LS_ZONES, DEFAULT_ZONES);
-      if (isOnline()) {
-        try {
-          const rows = await callRpc('rased_get_geofences', {});
-          if (Array.isArray(rows) && rows.length) {
-            zones = rows.map(r => ({
-              zone_code: r.zone_code,
-              zone_name: r.zone_name,
-              lat: Number(r.lat ?? 13.9667),
-              lon: Number(r.lon ?? 44.1833),
-              radius_meters: Number(r.radius_meters ?? 1500),
-              is_active: r.is_active !== false,
-            }));
-            saveJson(LS_ZONES, zones);
-          }
-        } catch {}
+    function saveGeofenceZone() {
+      const code = (document.getElementById('zCode')?.value || '').trim().toUpperCase();
+      const name = (document.getElementById('zName')?.value || '').trim();
+      const radius = Number(document.getElementById('zRadius')?.value);
+      const lat = Number(document.getElementById('zLat')?.value);
+      const lon = Number(document.getElementById('zLon')?.value);
+
+      if (!code || !name || !Number.isFinite(radius) || radius < 20 || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+        alert('يرجى إدخال بيانات النطاق الجغرافي بشكل صحيح.');
+        return;
       }
-      return zones;
-    }
 
-    async function saveGeofenceZone() {
-      const zone_code = document.getElementById('zCode').value.trim();
-      const zone_name = document.getElementById('zName').value.trim();
-      const lat = parseFloat(document.getElementById('zLat').value);
-      const lon = parseFloat(document.getElementById('zLon').value);
-      const radius_meters = parseFloat(document.getElementById('zRadius').value);
-      if (!zone_code || !zone_name || Number.isNaN(lat) || Number.isNaN(lon) || !(radius_meters > 0)) return;
-
-      const zones = loadJson(LS_ZONES, DEFAULT_ZONES);
-      const item = { zone_code, zone_name, lat, lon, radius_meters, is_active: true };
-      const idx = zones.findIndex(z => z.zone_code === zone_code);
-      if (idx >= 0) zones[idx] = item; else zones.push(item);
-      saveJson(LS_ZONES, zones);
-
-      if (isOnline()) {
-        try {
-          await callRpc('rased_upsert_geofence', {
-            p_zone_code: zone_code, p_zone_name: zone_name,
-            p_lat: lat, p_lon: lon, p_radius_meters: radius_meters, p_is_active: true
-          });
-        } catch {}
-      }
-      pushAudit(`حفظ النطاق الجغرافي ${zone_code}`);
-      refreshAll();
-    }
-
-    async function toggleZone(code, nextActive) {
-      const zones = loadJson(LS_ZONES, DEFAULT_ZONES).map(z => z.zone_code === code ? { ...z, is_active: nextActive } : z);
-      saveJson(LS_ZONES, zones);
-      const z = zones.find(x => x.zone_code === code);
-      if (isOnline() && z) {
-        try {
-          await callRpc('rased_upsert_geofence', {
-            p_zone_code: z.zone_code, p_zone_name: z.zone_name,
-            p_lat: Number(z.lat), p_lon: Number(z.lon),
-            p_radius_meters: Number(z.radius_meters), p_is_active: Boolean(nextActive)
-          });
-        } catch {}
-      }
-      refreshAll();
-    }
-
-    async function loadAlerts() {
-      let alerts = loadJson(LS_ALERTS, []);
-      if (isOnline()) {
-        try {
-          const rows = await queryTable('geofence_alerts?select=*&order=captured_at.desc,id.desc&limit=30');
-          if (Array.isArray(rows) && rows.length) {
-            alerts = rows;
-            saveJson(LS_ALERTS, alerts);
-          }
-        } catch {}
-      }
-      return alerts;
-    }
-
-    function localRoute(recs, code) {
-      const ordered = recs.filter(r => r.target_code === code).sort((a, b) => new Date(a.captured_at) - new Date(b.captured_at));
-      let dist = 0;
-      for (let i = 1; i < ordered.length; i++) {
-        dist += haversine(Number(ordered[i - 1].latitude), Number(ordered[i - 1].longitude), Number(ordered[i].latitude), Number(ordered[i].longitude));
-      }
-      return {
-        points_count: ordered.length,
-        total_distance_meters: Math.round(dist),
-        started_at: ordered[0]?.captured_at || null,
-        ended_at: ordered[ordered.length - 1]?.captured_at || null,
-        waypoints: ordered,
-        source: 'LOCAL BUFFER',
+      const idx = state.zones.findIndex((z) => z.zone_code === code);
+      const zoneObj = {
+        zone_code: code,
+        zone_name: name,
+        lat,
+        lon,
+        radius_meters: radius,
+        is_active: true,
       };
+      if (idx >= 0) state.zones[idx] = zoneObj;
+      else state.zones.push(zoneObj);
+
+      saveLocalState();
+      addAudit(`حفظ النطاق الجغرافي ${code} (${radius}م)`);
+      renderZones();
+      drawZonesOnMap();
     }
 
-    async function loadRoute(code, localRecs) {
-      if (isOnline()) {
-        try {
-          const data = await callRpc('rased_get_target_route', { p_target_code: code });
-          if (data && Array.isArray(data.waypoints) && data.waypoints.length) {
-            return { ...data, source: 'SUPABASE POSTGIS' };
+    function removeZone(code) {
+      state.zones = state.zones.filter((z) => z.zone_code !== code);
+      saveLocalState();
+      renderZones();
+      drawZonesOnMap();
+    }
+
+    function renderZones() {
+      const cont = document.getElementById('zonesContainer');
+      if (!cont) return;
+      if (!state.zones.length) {
+        cont.innerHTML = '<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">لا توجد نطاقات مضافة</div>';
+        return;
+      }
+      cont.innerHTML = state.zones
+        .map(
+          (z) => `
+          <div class="zone-row">
+            <div>
+              <strong>${escapeHtml(z.zone_code)}</strong> — ${escapeHtml(z.zone_name)}
+              <div class="mono" style="font-size:10px;color:var(--text-secondary);">
+                ${Number(z.lat).toFixed(4)}, ${Number(z.lon).toFixed(4)} | R=${Number(z.radius_meters)}m
+              </div>
+            </div>
+            <button type="button" class="btn-dark btn-sm" onclick="removeZone('${escapeHtml(z.zone_code)}')">حذف</button>
+          </div>`
+        )
+        .join('');
+    }
+
+    async function syncAllNow() {
+      const chip = document.getElementById('syncChip');
+      if (state.offlineSim) {
+        if (chip) chip.textContent = 'أوفلاين — انتظار الشبكة';
+        return;
+      }
+      const cfg = getSbConfig();
+      if (!cfg.url.startsWith('https://') || !cfg.key) return;
+
+      const pending = state.logs.filter((l) => !l.synced);
+      if (chip) chip.textContent = 'جاري المزامنة...';
+
+      try {
+        if (pending.length) {
+          const payload = pending.map((item) => ({
+            event_id: item.event_id,
+            target_code: item.target_code,
+            target_name: item.target_name,
+            category: item.category || 'ميداني',
+            latitude: Number(item.latitude),
+            longitude: Number(item.longitude),
+            accuracy: Number(item.accuracy || 5),
+            speed: Number(item.speed || 0),
+            heading: item.heading != null ? Number(item.heading) : null,
+            altitude: item.altitude != null ? Number(item.altitude) : null,
+            battery_level: item.battery_level != null ? Number(item.battery_level) : null,
+            is_charging: Boolean(item.is_charging),
+            source_type: item.source_type || 'GPS_HIGH_ACCURACY',
+            captured_at: item.captured_at,
+            is_offline_synced: Boolean(item.is_offline_synced),
+          }));
+
+          const res = await fetch(`${cfg.url}/rest/v1/rpc/rased_sync_events`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: cfg.key,
+              Authorization: `Bearer ${cfg.key}`,
+            },
+            body: JSON.stringify({ p_events: payload }),
+          });
+
+          if (res.ok) {
+            const data = await res.json().catch(() => ({ ok: true }));
+            if (data && data.ok !== false) {
+              const ids = new Set(pending.map((p) => p.event_id));
+              state.logs.forEach((l) => {
+                if (ids.has(l.event_id)) l.synced = true;
+              });
+              if (Array.isArray(data.alerts) && data.alerts.length) {
+                for (const al of data.alerts) {
+                  state.alerts.unshift(al);
+                }
+                if (state.alerts.length > 100) state.alerts.length = 100;
+                playAlertTone();
+              }
+              saveLocalState();
+            }
           }
-        } catch {}
+        }
+        if (chip) chip.textContent = 'متزامن مع Supabase';
+      } catch {
+        if (chip) chip.textContent = 'حفظ محلي — إعادة محاولة';
       }
-      return localRoute(localRecs, code);
-    }
-
-    async function loadLiveTargets() {
-      if (isOnline()) {
-        try {
-          const rows = await callRpc('rased_get_targets_live', {});
-          if (Array.isArray(rows) && rows.length) return rows;
-        } catch {}
-      }
-      const recs = loadJson(LS_RECORDS, []);
-      const codes = ['TGT-01', 'TGT-02', 'TGT-03'];
-      return codes.map(c => {
-        const latest = recs.find(r => r.target_code === c);
-        return {
-          target_code: c,
-          target_name: latest?.target_name || `وحدة رصد ${c}`,
-          last_latitude: latest?.latitude ?? 13.9667,
-          last_longitude: latest?.longitude ?? 44.1833,
-          last_accuracy: latest?.accuracy ?? 5,
-          last_speed: latest?.speed ?? 0,
-          battery_level: latest?.battery_level ?? 95,
-          last_geofence_alert: latest?.zone || 'بانتظار الإشارة',
-          last_seen_at: latest?.captured_at || null,
-        };
-      });
+      refreshAll();
     }
 
     function initMapIfNeeded() {
-      if (mapInstance || typeof L === 'undefined') return;
-      mapInstance = L.map('leafletMap', { center: [13.9667, 44.1833], zoom: 13, zoomControl: true });
-
-      tileLayers = {
-        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          maxZoom: 19,
-        }),
-        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-          attribution: '&copy; Esri Satellite',
-          maxZoom: 19,
-        }),
-        street: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap',
-          maxZoom: 19,
-        }),
-      };
-
-      activeTileLayer = tileLayers.dark.addTo(mapInstance);
-      zonesLayer = L.layerGroup().addTo(mapInstance);
-      routeLayer = L.polyline([], { color: '#d4af37', weight: 3.5, opacity: 0.95 }).addTo(mapInstance);
-      markersLayer = L.layerGroup().addTo(mapInstance);
+      const mapEl = document.getElementById('leafletMap');
+      if (!mapEl || typeof L === 'undefined') return;
+      if (!mapInstance) {
+        mapInstance = L.map('leafletMap', { zoomControl: true }).setView([13.9685, 44.185], 14);
+        setMapLayer(state.mapLayer || 'dark');
+        routePolyline = L.polyline([], { color: '#d4af37', weight: 3.5, opacity: 0.9 }).addTo(mapInstance);
+        replayPolyline = L.polyline([], { color: '#38bdf8', weight: 4, dashArray: '6,6' }).addTo(mapInstance);
+        targetMarker = L.circleMarker([13.9685, 44.185], {
+          radius: 8,
+          color: '#060910',
+          weight: 2,
+          fillColor: '#10b981',
+          fillOpacity: 1,
+        }).addTo(mapInstance);
+      }
+      drawZonesOnMap();
     }
 
-    function switchMapLayer(key) {
-      if (!mapInstance || !tileLayers[key]) return;
-      if (activeTileLayer) mapInstance.removeLayer(activeTileLayer);
-      activeTileLayer = tileLayers[key].addTo(mapInstance);
-      document.getElementById('layerDarkBtn').classList.toggle('active', key === 'dark');
-      document.getElementById('layerSatBtn').classList.toggle('active', key === 'sat');
-      document.getElementById('layerStreetBtn').classList.toggle('active', key === 'street');
-      pushAudit(`تبديل طبقة الخريطة إلى ${key.toUpperCase()}`);
-    }
-
-    function renderMap(zones, waypoints) {
-      if (!mapInstance) return;
-      zonesLayer.clearLayers();
-      markersLayer.clearLayers();
-
-      zones.filter(z => z.is_active !== false).forEach(z => {
-        L.circle([Number(z.lat || 13.9667), Number(z.lon || 44.1833)], {
-          radius: Number(z.radius_meters || 1500),
-          color: '#d4af37',
-          weight: 1.6,
-          dashArray: '6 5',
-          fillColor: '#d4af37',
-          fillOpacity: 0.09,
-        }).bindPopup(`<strong>${z.zone_name}</strong><br/>نصف القطر: ${z.radius_meters} م`).addTo(zonesLayer);
+    function setMapLayer(mode) {
+      state.mapLayer = mode;
+      ['dark', 'satellite', 'street'].forEach((m) => {
+        const btn = document.getElementById(`layer${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
+        if (btn) btn.classList.toggle('active', m === mode);
       });
-
-      const latlngs = (waypoints || []).map(w => [Number(w.latitude), Number(w.longitude)]).filter(p => !Number.isNaN(p[0]) && !Number.isNaN(p[1]));
-      routeLayer.setLatLngs(latlngs);
-
-      if (latlngs.length) {
-        latlngs.forEach((pt, i) => {
-          const isLast = i === latlngs.length - 1;
-          L.circleMarker(pt, {
-            radius: isLast ? 7 : 4,
-            color: '#060910',
-            weight: 1.5,
-            fillColor: isLast ? '#10b981' : '#38bdf8',
-            fillOpacity: 1,
-          }).bindPopup(`نقطة #${i + 1}<br/><span class="mono">${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}</span>`).addTo(markersLayer);
+      if (!mapInstance) return;
+      if (baseTileLayer) {
+        try { mapInstance.removeLayer(baseTileLayer); } catch {}
+      }
+      if (mode === 'satellite') {
+        baseTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          maxZoom: 19,
+          attribution: 'Esri Satellite',
         });
-        mapInstance.setView(latlngs[latlngs.length - 1], Math.max(mapInstance.getZoom(), 13));
+      } else if (mode === 'street') {
+        baseTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: 'OpenStreetMap',
+        });
+      } else {
+        baseTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19,
+          attribution: 'CartoDB Dark',
+        });
+      }
+      baseTileLayer.addTo(mapInstance);
+      saveLocalState();
+    }
+
+    function drawZonesOnMap() {
+      if (!mapInstance) return;
+      zoneLayers.forEach((lyr) => {
+        try { mapInstance.removeLayer(lyr); } catch {}
+      });
+      zoneLayers = [];
+      for (const z of state.zones) {
+        if (z.is_active === false) continue;
+        const circle = L.circle([Number(z.lat), Number(z.lon)], {
+          radius: Number(z.radius_meters),
+          color: '#d4af37',
+          weight: 1.5,
+          fillColor: '#d4af37',
+          fillOpacity: 0.08,
+        }).addTo(mapInstance);
+        circle.bindTooltip(`${z.zone_code}: ${z.zone_name} (${z.radius_meters}م)`);
+        zoneLayers.push(circle);
       }
     }
 
-    function onReplaySlide(val) {
-      const idx = Number(val);
-      if (!currentWaypoints.length) return;
-      const slice = idx <= 0 ? currentWaypoints : currentWaypoints.slice(0, idx);
-      document.getElementById('replayLabel').textContent = idx <= 0 ? 'الكل' : `${idx}/${currentWaypoints.length}`;
-      renderMap(currentZones, slice);
+    function toggleAutoFollow() {
+      state.autoFollow = !state.autoFollow;
+      const btn = document.getElementById('autoFollowBtn');
+      if (btn) btn.classList.toggle('active', state.autoFollow);
+      saveLocalState();
+    }
+
+    function focusActiveTarget() {
+      const pts = getActiveTargetPoints();
+      if (!pts.length || !mapInstance) return;
+      const last = pts[pts.length - 1];
+      mapInstance.setView([Number(last.latitude), Number(last.longitude)], 15);
+    }
+
+    function getActiveTargetPoints() {
+      return state.logs
+        .filter((l) => l.target_code === state.activeTarget)
+        .sort((a, b) => new Date(a.captured_at) - new Date(b.captured_at));
+    }
+
+    function refreshAll() {
+      renderTargetsList();
+      renderZones();
+      renderAlerts();
+      renderAudit();
+
+      const pts = getActiveTargetPoints();
+      let totalMeters = 0;
+      let maxSpeed = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const sp = Number(pts[i].speed || 0);
+        if (sp > maxSpeed) maxSpeed = sp;
+        if (i > 0) {
+          totalMeters += haversineMeters(
+            Number(pts[i - 1].latitude),
+            Number(pts[i - 1].longitude),
+            Number(pts[i].latitude),
+            Number(pts[i].longitude)
+          );
+        }
+      }
+
+      const lastPt = pts.length ? pts[pts.length - 1] : null;
+      const syncedCount = state.logs.filter((l) => l.synced).length;
+      const pendingCount = state.logs.length - syncedCount;
+
+      setText('kpiDist', `${Math.round(totalMeters)} م`);
+      setText('kpiDistKm', `${(totalMeters / 1000).toFixed(2)} كم`);
+      setText('kpiPoints', String(pts.length));
+      setText('kpiSpeed', lastPt ? Number(lastPt.speed || 0).toFixed(1) : '0.0');
+      setText('kpiMaxSpeed', `القصوى: ${maxSpeed.toFixed(1)} كم/س`);
+      setText('kpiSynced', String(syncedCount));
+      setText('kpiPending', `معلق: ${pendingCount}`);
+      setText('kpiAlerts', String(state.alerts.length));
+      setText('kpiGeofenceState', lastPt ? lastPt.geofence_alert || 'خارج النطاقات' : 'خارج النطاقات');
+
+      setText('telTarget', state.activeTarget);
+      setText(
+        'telCoords',
+        lastPt ? `${Number(lastPt.latitude).toFixed(5)}, ${Number(lastPt.longitude).toFixed(5)}` : '--.--, --.--'
+      );
+      setText(
+        'telAccHeading',
+        lastPt
+          ? `±${Number(lastPt.accuracy || 4).toFixed(1)}m | ${lastPt.heading != null ? Number(lastPt.heading).toFixed(0) + '°' : '---°'}`
+          : '±4.0m | ---°'
+      );
+      setText(
+        'telBattery',
+        lastPt && lastPt.battery_level != null
+          ? `${lastPt.battery_level}% | ${lastPt.is_charging ? 'شحن' : 'بطارية'}`
+          : '88% | نشط'
+      );
+
+      const slider = document.getElementById('replaySlider');
+      if (slider) {
+        slider.max = String(Math.max(0, pts.length - 1));
+        if (replayIndex >= pts.length) replayIndex = Math.max(0, pts.length - 1);
+        slider.value = String(replayIndex);
+      }
+      setText('replayCounter', `${pts.length ? replayIndex + 1 : 0} / ${pts.length}`);
+
+      if (mapInstance && routePolyline && targetMarker) {
+        const coords = pts.map((p) => [Number(p.latitude), Number(p.longitude)]);
+        routePolyline.setLatLngs(coords);
+        if (lastPt) {
+          const latlng = [Number(lastPt.latitude), Number(lastPt.longitude)];
+          targetMarker.setLatLng(latlng);
+          if (state.autoFollow && !replayTimer) {
+            mapInstance.panTo(latlng);
+          }
+          setText('mapStatusTxt', `الهدف ${state.activeTarget} — ${lastPt.geofence_alert || 'نشط'}`);
+          setText('mapLastUpdate', new Date(lastPt.captured_at).toLocaleTimeString('ar-EG'));
+        }
+      }
+
+      const tbody = document.getElementById('logsTbody');
+      setText('logCountBadge', `${pts.length} سجل`);
+      if (tbody) {
+        if (!pts.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">لا توجد نقاط مسجلة بعد</td></tr>';
+        } else {
+          tbody.innerHTML = [...pts]
+            .reverse()
+            .slice(0, 80)
+            .map(
+              (p) => `
+              <tr>
+                <td class="mono">${escapeHtml(new Date(p.captured_at).toLocaleTimeString('ar-EG'))}</td>
+                <td class="mono">${escapeHtml(p.target_code)}</td>
+                <td class="mono">${Number(p.latitude).toFixed(5)}, ${Number(p.longitude).toFixed(5)}</td>
+                <td class="mono">${Number(p.speed || 0).toFixed(1)}</td>
+                <td class="mono">±${Number(p.accuracy || 4).toFixed(1)}m</td>
+                <td>${escapeHtml(p.geofence_alert || '-')}</td>
+                <td class="${p.synced ? 'badge-sync' : 'badge-pend'}">${p.synced ? 'مزامن' : 'معلق'}</td>
+              </tr>`
+            )
+            .join('');
+        }
+      }
+    }
+
+    function renderTargetsList() {
+      const container = document.getElementById('targetsList');
+      setText('targetsCountBadge', `${state.targets.length} أهداف`);
+      if (!container) return;
+      container.innerHTML = state.targets
+        .map((t) => {
+          const pts = state.logs.filter((l) => l.target_code === t.code);
+          const last = pts.length ? pts[pts.length - 1] : null;
+          const active = t.code === state.activeTarget ? 'active' : '';
+          return `
+            <div class="target-card ${active}" onclick="selectTargetByCode('${escapeHtml(t.code)}')">
+              <div class="target-top">
+                <span>${escapeHtml(t.code)} — ${escapeHtml(t.name)}</span>
+                <span class="status-dot">نشط</span>
+              </div>
+              <div class="target-meta">
+                <span>${pts.length} نقطة</span>
+                <span class="mono">${last ? new Date(last.captured_at).toLocaleTimeString('ar-EG') : '--:--:--'}</span>
+              </div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    function selectTargetByCode(code) {
+      state.activeTarget = code;
+      stopReplay();
+      replayIndex = 0;
+      saveLocalState();
+      hydrateTargetSelector();
+      refreshAll();
+    }
+
+    function renderAlerts() {
+      const el = document.getElementById('alertsList');
+      if (!el) return;
+      if (!state.alerts.length) {
+        el.innerHTML = '<div style="font-size:11px;color:var(--text-muted);padding:6px;">لا توجد تنبيهات دخول أو خروج حالياً</div>';
+        return;
+      }
+      el.innerHTML = state.alerts
+        .slice(0, 30)
+        .map(
+          (a) => `
+          <div class="audit-item">
+            <span class="${a.transition_type === 'ZONE_ENTRY' ? 'badge-in' : 'badge-out'}">${escapeHtml(a.message)}</span>
+            <span class="mono" style="font-size:10px;">${escapeHtml(new Date(a.captured_at).toLocaleTimeString('ar-EG'))}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function clearAlerts() {
+      state.alerts = [];
+      saveLocalState();
+      renderAlerts();
+      setText('kpiAlerts', '0');
+    }
+
+    function renderAudit() {
+      const el = document.getElementById('auditList');
+      if (!el) return;
+      if (!state.audit.length) {
+        el.innerHTML = '<div style="font-size:11px;color:var(--text-muted);padding:6px;">لا توجد عمليات مسجلة</div>';
+        return;
+      }
+      el.innerHTML = state.audit
+        .slice(0, 30)
+        .map(
+          (item) => `
+          <div class="audit-item">
+            <span>${escapeHtml(item.msg)}</span>
+            <span class="mono" style="font-size:10px;">${escapeHtml(item.time)}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    function toggleReplay() {
+      if (replayTimer) {
+        stopReplay();
+      } else {
+        startReplay();
+      }
+    }
+
+    function startReplay() {
+      const pts = getActiveTargetPoints();
+      if (!pts.length) return;
+      stopReplay();
+      const btn = document.getElementById('replayPlayBtn');
+      if (btn) btn.textContent = 'إيقاف المسار';
+      if (replayIndex >= pts.length) replayIndex = 0;
+
+      replayTimer = setInterval(() => {
+        const currentPts = getActiveTargetPoints();
+        if (!currentPts.length) {
+          stopReplay();
+          return;
+        }
+        applyReplayAt(replayIndex, currentPts);
+        replayIndex++;
+        if (replayIndex >= currentPts.length) {
+          stopReplay();
+        }
+      }, 650);
+    }
+
+    function stopReplay() {
+      if (replayTimer) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+      }
+      const btn = document.getElementById('replayPlayBtn');
+      if (btn) btn.textContent = 'تشغيل المسار';
+    }
+
+    function onReplaySlider(val) {
+      stopReplay();
+      replayIndex = Number(val) || 0;
+      const pts = getActiveTargetPoints();
+      if (pts.length) applyReplayAt(replayIndex, pts);
+    }
+
+    function applyReplayAt(idx, pts) {
+      const clamped = Math.max(0, Math.min(idx, pts.length - 1));
+      const slice = pts.slice(0, clamped + 1);
+      const pt = pts[clamped];
+      const slider = document.getElementById('replaySlider');
+      if (slider) slider.value = String(clamped);
+      setText('replayCounter', `${clamped + 1} / ${pts.length}`);
+
+      if (mapInstance && replayPolyline) {
+        replayPolyline.setLatLngs(slice.map((p) => [Number(p.latitude), Number(p.longitude)]));
+        if (!replayMarker) {
+          replayMarker = L.circleMarker([Number(pt.latitude), Number(pt.longitude)], {
+            radius: 7,
+            color: '#060910',
+            weight: 2,
+            fillColor: '#38bdf8',
+            fillOpacity: 1,
+          }).addTo(mapInstance);
+        } else {
+          replayMarker.setLatLng([Number(pt.latitude), Number(pt.longitude)]);
+        }
+      }
     }
 
     function exportTargetCsv() {
-      const t = selectedTarget();
-      if (!currentWaypoints.length) return;
-      const header = ['index', 'target_code', 'latitude', 'longitude', 'accuracy_m', 'speed_kmh', 'geofence', 'captured_at'];
-      const rows = currentWaypoints.map((w, i) => [
-        i + 1, t.target_code, w.latitude, w.longitude, w.accuracy ?? 5, w.speed ?? 0,
-        `"${(w.geofence_alert || w.zone || '').replace(/"/g, '""')}"`, w.captured_at
-      ].join(','));
-      const blob = new Blob(['﻿' + [header.join('\n')],'), ...rows].join('\n')]
-
+      const pts = getActiveTargetPoints();
+      if (!pts.length) {
+        alert('لا توجد بيانات لتصديرها للهدف المحدد.');
+        return;
+      }
+      const header = ['event_id', 'target_code', 'latitude', 'longitude', 'speed_kmh', 'accuracy_m', 'geofence_alert', 'synced', 'captured_at'];
+      const rows = pts.map((p) =>
+        [
+          p.event_id,
+          p.target_code,
+          p.latitude,
+          p.longitude,
+          p.speed ?? 0,
+          p.accuracy ?? 4,
+          `"${String(p.geofence_alert || '').replace(/"/g, '""')}"`,
+          p.synced ? 'SYNCED' : 'PENDING',
+          p.captured_at,
+        ].join(',')
+      );
+      const blob = new Blob(['\uFEFF' + [header.join(','), ...rows].join('\n')], {
+        type: 'text/csv;charset=utf-8;',
+      });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `rased-${t.target_code}-${Date.now()}.csv`;
+      a.href = url;
+      a.download = `rased_${state.activeTarget}_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
       a.click();
-      pushAudit(`تصدير سجل مسار ${t.target_code} بصيغة CSV`);
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      addAudit(`تصدير ملف CSV للهدف ${state.activeTarget}`);
     }
 
-    async function refreshAll() {
-      updateStatusChips();
-      const t = selectedTarget();
-      const recs = loadJson(LS_RECORDS, []);
-      const [zones, alerts, route, liveTargets] = await Promise.all([
-        loadZones(),
-        loadAlerts(),
-        loadRoute(t.target_code, recs),
-        loadLiveTargets(),
-      ]);
-
-      currentZones = zones;
-      const wps = route.waypoints || [];
-      currentWaypoints = wps;
-
-      if (lastKnownAlertCount >= 0 && alerts.length > lastKnownAlertCount) {
-        playAcousticAlert();
-      }
-      lastKnownAlertCount = alerts.length;
-
-      const slider = document.getElementById('replaySlider');
-      slider.max = wps.length;
-      slider.value = wps.length;
-      document.getElementById('replayLabel').textContent = 'الكل';
-
-      const pending = recs.filter(r => r.sync_status === 'PENDING').length;
-      const synced = recs.filter(r => r.sync_status === 'SYNCED').length;
-      const distM = Number(route.total_distance_meters || 0);
-      const lastWp = wps[wps.length - 1];
-
-      document.getElementById('kpiDist').textContent = `${distM.toLocaleString('ar-YE')} م`;
-      document.getElementById('kpiDistKm').textContent = `${(distM / 1000).toFixed(2)} كم`;
-      document.getElementById('kpiPoints').textContent = wps.length;
-      document.getElementById('kpiAlerts').textContent = alerts.length;
-      document.getElementById('kpiPending').textContent = pending;
-      document.getElementById('kpiSynced').textContent = synced;
-
-      document.getElementById('telTarget').textContent = `${t.target_code} (${t.target_name})`;
-      document.getElementById('telPrecision').textContent = `±${Number(lastWp?.accuracy ?? 4.0).toFixed(1)}m | ${Number(lastWp?.speed ?? 0).toFixed(1)} km/h`;
-      document.getElementById('telZone').textContent = lastWp?.geofence_alert || lastWp?.zone || 'بانتظار النقاط';
-      document.getElementById('telLastSeen').textContent = lastWp?.captured_at ? new Date(lastWp.captured_at).toLocaleTimeString('ar-YE') : '—';
-
-      document.getElementById('mapEngineTag').textContent = `SOURCE: ${route.source || 'LOCAL'}`;
-      document.getElementById('mapWindowInfo').textContent = (route.started_at && route.ended_at)
-        ? `نطاق الرصد: ${new Date(route.started_at).toLocaleTimeString('ar-YE')} — ${new Date(route.ended_at).toLocaleTimeString('ar-YE')}`
-        : 'الفترة الزمنية: لا توجد نقاط مسجلة';
-
-      document.getElementById('logCountBadge').textContent = `${wps.length} PTS`;
-
-      document.getElementById('targetsRoster').innerHTML = liveTargets.map(item => {
-        const active = item.target_code === t.target_code;
-        return `
-          <div class="target-card ${active ? 'active' : ''}" onclick="selectRosterTarget('${item.target_code}')">
-            <div class="target-top">
-              <span>${item.target_code} — ${item.target_name}</span>
-              <span class="status-dot">نشط</span>
-            </div>
-            <div class="target-meta">
-              <span class="mono">${Number(item.last_latitude ?? 13.9667).toFixed(4)}, ${Number(item.last_longitude ?? 44.1833).toFixed(4)}</span>
-              <span>${item.battery_level != null ? Math.round(item.battery_level) + '%' : ''}</span>
-            </div>
-            <div class="target-meta">
-              <span>${item.last_geofence_alert || '—'}</span>
-              <span class="mono">${item.last_seen_at ? new Date(item.last_seen_at).toLocaleTimeString('ar-YE') : '—'}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('zonesContainer').innerHTML = zones.map(z => {
-        const on = z.is_active !== false;
-        return `
-          <div class="zone-row">
-            <div>
-              <strong>${z.zone_name}</strong> <span class="mono">(${z.zone_code})</span><br/>
-              <span style="color:var(--text-secondary)">نصف القطر: ${z.radius_meters}م | ${on ? 'مفعّل' : 'متوقف'}</span>
-            </div>
-            <button class="btn-dark btn-sm" onclick="toggleZone('${z.zone_code}', ${!on})">${on ? 'إيقاف' : 'تفعيل'}</button>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('alertsTbody').innerHTML = alerts.slice(0, 15).map(a => {
-        const isIn = a.transition_type === 'ZONE_ENTRY';
-        return `
-          <tr>
-            <td class="${isIn ? 'badge-in' : 'badge-out'}">${isIn ? 'دخول' : 'خروج'}</td>
-            <td class="mono">${a.target_code}</td>
-            <td>${a.zone_name}</td>
-            <td class="mono">${a.distance_meters}m</td>
-            <td class="mono">${new Date(a.captured_at).toLocaleTimeString('ar-YE')}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const rev = [...wps].reverse().slice(0, 30);
-      document.getElementById('logsTbody').innerHTML = rev.map((r, i) => {
-        const isPend = r.sync_status === 'PENDING';
-        return `
-          <tr>
-            <td class="mono">#${wps.length - i}</td>
-            <td class="mono">${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}</td>
-            <td class="mono">±${Number(r.accuracy ?? 5).toFixed(1)}m | ${Number(r.speed ?? 0).toFixed(0)}km/h</td>
-            <td>${r.geofence_alert || r.zone || '—'}</td>
-            <td class="mono">${new Date(r.captured_at).toLocaleTimeString('ar-YE')}</td>
-            <td class="${isPend ? 'badge-pend' : 'badge-sync'}">${isPend ? 'معلق' : 'مزامن'}</td>
-          </tr>
-        `;
-      }).join('');
-
-      renderMap(zones, wps);
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
     }
 
-    function selectRosterTarget(code) {
-      const sel = document.getElementById('targetSelector');
-      let found = false;
-      for (const opt of sel.options) {
-        if (opt.value.startsWith(code + '|')) {
-          sel.value = opt.value;
-          found = true;
-          break;
-        }
-      }
-      if (!found) {
-        const opt = document.createElement('option');
-        opt.value = `${code}|وحدة ${code}|ميداني`;
-        opt.textContent = `${code} — وحدة ${code}`;
-        sel.appendChild(opt);
-        sel.value = opt.value;
-      }
-      onTargetChange();
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     setInterval(() => {
-      const clk = document.getElementById('liveClock');
-      if (clk) clk.textContent = new Date().toLocaleTimeString('ar-YE');
+      setText('liveClock', new Date().toLocaleTimeString('ar-EG'));
     }, 1000);
 
-    const loginBtn = document.getElementById('loginSubmitBtn');
-    if (loginBtn) {
-      loginBtn.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        handleLogin(ev);
-      });
-    }
-
-    setInterval(() => {
-      if (getSessionFlag(SESSION_KEY) === '1' && getSessionFlag(LOCK_KEY) !== '1' && isOnline()) {
-        syncAllNow().finally(() => refreshAll());
-      }
-    }, 15000);
-
-    window.addEventListener('online', () => { updateStatusChips(); syncAllNow(); refreshAll(); });
-    window.addEventListener('offline', () => { updateStatusChips(); refreshAll(); });
+    loadLocalState();
     checkAuth();
   </script>
 </body>
