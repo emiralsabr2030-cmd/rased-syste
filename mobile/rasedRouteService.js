@@ -1,5 +1,6 @@
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './rasedConfig';
 import { getOrderedTargetRouteEvents } from './rasedDb';
-import { isNetworkAvailable, SUPABASE_ANON_KEY, SUPABASE_URL } from './rasedTrackerService';
+import { isNetworkAvailable } from './rasedTrackerService';
 
 export function haversineDistanceMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -32,10 +33,12 @@ export function buildLocalRouteFromEvents(events) {
 }
 
 export async function getTargetFullRoute(targetCode) {
-  const localEvents = getOrderedTargetRouteEvents(targetCode);
+  const cleanCode = String(targetCode || 'TGT-01').trim().toUpperCase();
+  const localEvents = getOrderedTargetRouteEvents(cleanCode);
+  const localRoute = buildLocalRouteFromEvents(localEvents);
   const online = await isNetworkAvailable();
 
-  if (online && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR-PROJECT')) {
+  if (online && SUPABASE_URL.startsWith('https://')) {
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/rased_get_target_route`, {
         method: 'POST',
@@ -44,11 +47,11 @@ export async function getTargetFullRoute(targetCode) {
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
-        body: JSON.stringify({ p_target_code: targetCode }),
+        body: JSON.stringify({ p_target_code: cleanCode }),
       });
       if (res.ok) {
         const remote = await res.json();
-        if (remote && Array.isArray(remote.waypoints) && remote.waypoints.length > 0) {
+        if (remote && Array.isArray(remote.waypoints) && remote.waypoints.length >= localRoute.points_count) {
           return {
             points_count: remote.points_count ?? remote.waypoints.length,
             total_distance_meters: Number(remote.total_distance_meters || 0),
@@ -60,5 +63,5 @@ export async function getTargetFullRoute(targetCode) {
     } catch {}
   }
 
-  return buildLocalRouteFromEvents(localEvents);
+  return localRoute;
 }
