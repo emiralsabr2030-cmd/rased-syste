@@ -4,6 +4,7 @@
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
+-- 1. جدول الأهداف والوحدات الميدانية
 CREATE TABLE IF NOT EXISTS public.targets (
   id BIGSERIAL PRIMARY KEY,
   target_code TEXT UNIQUE NOT NULL,
@@ -31,6 +32,7 @@ ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS last_altitude DOUBLE PRECISI
 ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS battery_level REAL;
 ALTER TABLE public.targets ADD COLUMN IF NOT EXISTS is_charging BOOLEAN DEFAULT FALSE;
 
+-- إدخال الأهداف الافتراضية لضمان جاهزية القائمة الفورية
 INSERT INTO public.targets (target_code, target_name, category, status)
 VALUES
   ('TGT-01', 'وحدة الرصد الميداني - 01', 'ميداني', 'ACTIVE'),
@@ -38,6 +40,7 @@ VALUES
   ('TGT-03', 'نقطة تحقق - 03', 'نقطة', 'ACTIVE')
 ON CONFLICT (target_code) DO NOTHING;
 
+-- 2. جدول سجل الإحداثيات والمسارات
 CREATE TABLE IF NOT EXISTS public.location_logs (
   id BIGSERIAL PRIMARY KEY,
   event_id UUID UNIQUE NOT NULL,
@@ -69,6 +72,7 @@ CREATE INDEX IF NOT EXISTS idx_rased_logs_target_captured
 CREATE INDEX IF NOT EXISTS idx_rased_logs_geom
   ON public.location_logs USING GIST (geom);
 
+-- 3. جدول النطاقات الجغرافية (Geofence Zones)
 CREATE TABLE IF NOT EXISTS public.geofence_zones (
   id BIGSERIAL PRIMARY KEY,
   zone_code TEXT UNIQUE NOT NULL,
@@ -83,6 +87,7 @@ CREATE TABLE IF NOT EXISTS public.geofence_zones (
 CREATE INDEX IF NOT EXISTS idx_rased_zones_center
   ON public.geofence_zones USING GIST (center_geom);
 
+-- 4. جدول حالة كل هدف داخل كل نطاق
 CREATE TABLE IF NOT EXISTS public.target_zone_states (
   target_code TEXT NOT NULL REFERENCES public.targets(target_code) ON DELETE CASCADE,
   zone_code TEXT NOT NULL REFERENCES public.geofence_zones(zone_code) ON DELETE CASCADE,
@@ -92,6 +97,7 @@ CREATE TABLE IF NOT EXISTS public.target_zone_states (
   PRIMARY KEY (target_code, zone_code)
 );
 
+-- 5. جدول تنبيهات الدخول والخروج من النطاقات
 CREATE TABLE IF NOT EXISTS public.geofence_alerts (
   id BIGSERIAL PRIMARY KEY,
   event_id UUID NOT NULL,
@@ -110,6 +116,7 @@ CREATE TABLE IF NOT EXISTS public.geofence_alerts (
 CREATE INDEX IF NOT EXISTS idx_rased_alerts_captured
   ON public.geofence_alerts (captured_at DESC, id DESC);
 
+-- النطاق الافتراضي الرئيسي
 INSERT INTO public.geofence_zones (zone_code, zone_name, center_geom, radius_meters, alert_type)
 VALUES (
   'ZONE-MAIN-IBB',
@@ -120,6 +127,7 @@ VALUES (
 )
 ON CONFLICT (zone_code) DO NOTHING;
 
+-- دالة مزامنة النقاط وتقييم النطاقات الجغرافية تلقائياً
 CREATE OR REPLACE FUNCTION public.rased_sync_events(p_events JSONB)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -298,6 +306,7 @@ BEGIN
 END;
 $$;
 
+-- دالة استرجاع مسار هدف محدد ومسافته الإجمالية عبر PostGIS
 CREATE OR REPLACE FUNCTION public.rased_get_target_route(p_target_code TEXT)
 RETURNS JSONB
 LANGUAGE sql
@@ -346,6 +355,7 @@ AS $$
   );
 $$;
 
+-- دالة استرجاع جميع الأهداف الحية
 CREATE OR REPLACE FUNCTION public.rased_get_targets_live()
 RETURNS JSONB
 LANGUAGE sql
@@ -378,6 +388,7 @@ AS $$
   FROM public.targets;
 $$;
 
+-- دالة إضافة أو تحديث نطاق جغرافي
 CREATE OR REPLACE FUNCTION public.rased_upsert_geofence(
   p_zone_code TEXT,
   p_zone_name TEXT,
@@ -414,6 +425,7 @@ BEGIN
 END;
 $$;
 
+-- دالة استرجاع النطاقات الجغرافية
 CREATE OR REPLACE FUNCTION public.rased_get_geofences()
 RETURNS JSONB
 LANGUAGE sql
@@ -439,11 +451,13 @@ AS $$
   FROM public.geofence_zones;
 $$;
 
+-- صلاحيات الوصول الآمنة للواجهات
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated;
 
+-- تفعيل Realtime للجداول الرئيسية بأمان
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
