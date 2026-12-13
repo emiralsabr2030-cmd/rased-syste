@@ -384,6 +384,31 @@ BEGIN
 END;
 $$;
 
+
+CREATE OR REPLACE FUNCTION public.rased_get_geofences()
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT COALESCE(
+    jsonb_agg(
+      jsonb_build_object(
+        'id', id,
+        'zone_code', zone_code,
+        'zone_name', zone_name,
+        'lat', ST_Y(center_geom::geometry),
+        'lon', ST_X(center_geom::geometry),
+        'radius_meters', radius_meters,
+        'alert_type', alert_type,
+        'is_active', is_active
+      ) ORDER BY id ASC
+    ),
+    '[]'::jsonb
+  )
+  FROM public.geofence_zones;
+$$;
+
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
