@@ -1,14 +1,16 @@
 import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
 import * as Network from 'expo-network';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './rasedConfig';
 import { getPendingGpsEvents, markEventsAsSynced, saveGpsEventLocally } from './rasedDb';
 
-export const SUPABASE_URL = 'https://ynlgjfkydubavhmokllq.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable__QgihIo6T39FDXhKS0pKCg_q0UUWpPU';
-
 export async function isNetworkAvailable() {
-  const state = await Network.getNetworkStateAsync();
-  return Boolean(state.isConnected && state.isInternetReachable !== false);
+  try {
+    const state = await Network.getNetworkStateAsync();
+    return Boolean(state.isConnected && state.isInternetReachable !== false);
+  } catch {
+    return false;
+  }
 }
 
 export async function readDeviceTelemetry() {
@@ -26,7 +28,7 @@ export async function readDeviceTelemetry() {
 export async function captureHighPrecisionPoint({ targetCode, targetName, category = 'ميداني' }) {
   const perm = await Location.requestForegroundPermissionsAsync();
   if (perm.status !== 'granted') {
-    throw new Error('لم يتم منح إذن الوصول إلى موقع GPS');
+    throw new Error('يرجى السماح بالوصول إلى موقع GPS أولاً');
   }
 
   const loc = await Location.getCurrentPositionAsync({
@@ -53,9 +55,13 @@ export async function captureHighPrecisionPoint({ targetCode, targetName, catego
     isOfflineCaptured: !online,
   });
 
-  let syncStatus = { synced: 0, online };
+  let syncStatus = { synced: 0, online, state: online ? 'UP_TO_DATE' : 'OFFLINE' };
   if (online) {
-    syncStatus = await syncPendingToSupabase();
+    try {
+      syncStatus = await syncPendingToSupabase();
+    } catch (err) {
+      syncStatus = { synced: 0, online: true, state: 'RETRY_LATER', error: err.message };
+    }
   }
 
   return { saved, syncStatus, online };
@@ -73,13 +79,13 @@ export async function syncPendingToSupabase() {
     target_code: item.target_code,
     target_name: item.target_name,
     category: item.category || 'ميداني',
-    latitude: item.latitude,
-    longitude: item.longitude,
-    accuracy: item.accuracy ?? 5,
-    speed: item.speed ?? 0,
-    heading: item.heading,
-    altitude: item.altitude,
-    battery_level: item.battery_level,
+    latitude: Number(item.latitude),
+    longitude: Number(item.longitude),
+    accuracy: item.accuracy != null ? Number(item.accuracy) : 5,
+    speed: item.speed != null ? Number(item.speed) : 0,
+    heading: item.heading != null ? Number(item.heading) : null,
+    altitude: item.altitude != null ? Number(item.altitude) : null,
+    battery_level: item.battery_level != null ? Number(item.battery_level) : null,
     is_charging: Boolean(item.is_charging),
     source_type: item.is_offline_captured ? 'GPS_OFFLINE_SYNCED' : 'GPS_HIGH_ACCURACY',
     captured_at: item.captured_at,
@@ -90,14 +96,19 @@ export async function syncPendingToSupabase() {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'apikey': SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
     body: JSON.stringify({ p_events: payload }),
   });
 
   if (!res.ok) {
     throw new Error(`فشل إرسال البيانات إلى Supabase (${res.status})`);
+  }
+
+  const data = await res.json().catch(() => ({ ok: true }));
+  if (data && data.ok === false) {
+    throw new Error(data.error || 'رفضت الخادم مزامنة البيانات');
   }
 
   const ids = pending.map((p) => p.event_id);

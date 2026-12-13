@@ -24,11 +24,13 @@ import {
 } from './rasedBackgroundService';
 
 export default function App() {
+  // واجهة الآلة الحاسبة الظاهرية
   const [unlocked, setUnlocked] = useState(false);
   const [expr, setExpr] = useState('');
   const [display, setDisplay] = useState('0');
   const [justEvaluated, setJustEvaluated] = useState(false);
 
+  // وحدة الرصد الميداني المخفية
   const [targetCode, setTargetCode] = useState(DEFAULT_TARGET.code);
   const [targetName, setTargetName] = useState(DEFAULT_TARGET.name);
   const [tracking, setTracking] = useState(false);
